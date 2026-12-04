@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>RENAT: BRAWL MARIO</title>
+  <title>RENAT BRAWL STARS</title>
   <style>
     * {
       box-sizing: border-box;
@@ -20,7 +20,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #1a2e4c;
+      background: #0a1024;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #fff;
     }
@@ -35,79 +35,123 @@
       left: calc(env(safe-area-inset-left, 12px) + 12px);
       right: calc(env(safe-area-inset-right, 12px) + 12px);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
+      gap: 6px;
       pointer-events: none;
       z-index: 10;
+    }
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
     }
     .pill {
-      background: rgba(15, 23, 42, 0.86);
-      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
       border-radius: 999px;
       padding: 5px 11px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 4px;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      gap: 5px;
       white-space: nowrap;
     }
-    #ultBtn {
-      position: fixed;
-      right: calc(env(safe-area-inset-right, 16px) + 20px);
-      bottom: calc(env(safe-area-inset-bottom, 16px) + 130px);
-      width: 74px;
-      height: 74px;
-      border-radius: 50%;
-      border: 3px solid rgba(255, 255, 255, 0.4);
-      background: rgba(30, 41, 59, 0.82);
-      color: #cbd5e1;
+    .lvl-badge-top {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      border: 1.5px solid #fde047;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 12.5px;
       font-weight: 900;
-      font-size: 12px;
+    }
+    .prog-bar-wrap {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 6px 10px;
+    }
+    .prog-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #e2e8f0;
+      margin-bottom: 4px;
+    }
+    .prog-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4ade80, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+    .touch-btn {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 16px) + 22px);
+      width: 92px;
+      height: 82px;
+      border-radius: 22px;
+      border: 2.5px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 4px;
       z-index: 15;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
     }
-    #ultBtn.ready {
-      background: radial-gradient(circle at 30% 30%, #fde047, #f59e0b);
-      color: #1e1b4b;
-      border-color: #fff;
-      box-shadow: 0 0 24px rgba(250, 204, 21, 0.9);
-      animation: pulseUlt 1s infinite alternate;
+    .touch-btn:active {
+      transform: scale(0.93);
     }
-    @keyframes pulseUlt {
-      from { transform: scale(1); }
-      to { transform: scale(1.08); }
+    #jumpBtn {
+      left: calc(env(safe-area-inset-left, 16px) + 18px);
+      background: linear-gradient(145deg, #4ade80, #16a34a);
+    }
+    #fireBtn {
+      right: calc(env(safe-area-inset-right, 16px) + 18px);
+      background: linear-gradient(145deg, #f97316, #dc2626);
     }
     #overlay {
       position: fixed;
       inset: 0;
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(20, 40, 75, 0.95));
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: radial-gradient(circle at top, #131d3b 0%, #090e1f 75%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px;
+      padding: calc(env(safe-area-inset-top, 14px) + 12px) 18px calc(env(safe-area-inset-bottom, 14px) + 12px);
       z-index: 30;
+      overflow-y: auto;
     }
     #overlay.hidden {
       display: none;
     }
-    h1 {
-      font-size: 32px;
-      font-weight: 900;
+    .hero-icons {
+      font-size: 38px;
+      letter-spacing: 6px;
       margin-bottom: 10px;
-      letter-spacing: 1px;
-      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.85), 0 0 18px rgba(250, 204, 21, 0.35);
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+    }
+    h1 {
+      font-size: 31px;
+      line-height: 1.15;
+      font-weight: 900;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.85);
     }
     .c-red { color: #ef4444; }
     .c-blue { color: #38bdf8; }
@@ -115,59 +159,155 @@
     .c-green { color: #4ade80; }
     .c-orange { color: #fb923c; }
     .c-purple { color: #c084fc; }
-    p.desc {
+    .subtitle {
+      font-size: 14px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+    .levels-box {
+      width: 100%;
       max-width: 350px;
-      font-size: 15px;
-      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .lvl-card {
+      width: 100%;
+      background: rgba(24, 34, 62, 0.92);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #64748b;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: not-allowed;
+      opacity: 0.72;
+    }
+    .lvl-card.unlocked {
       color: #e2e8f0;
-      margin-bottom: 22px;
+      cursor: pointer;
+      opacity: 1;
+    }
+    .lvl-card.selected {
+      border: 2px solid #38bdf8;
+      background: rgba(14, 74, 110, 0.45);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+      cursor: pointer;
+      opacity: 1;
+    }
+    .lvl-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+    }
+    .lvl-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+    .hint-box {
+      width: 100%;
+      max-width: 350px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      text-align: left;
+      margin-bottom: 16px;
+    }
+    .hint-box b {
+      color: #fff;
     }
     .btn-start {
-      background: linear-gradient(135deg, #ef4444, #dc2626);
-      color: #fff;
-      border: 3px solid #fde047;
-      border-radius: 18px;
-      padding: 16px 36px;
-      font-size: 18px;
+      width: 100%;
+      max-width: 350px;
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      color: #052e16;
+      border: 2.5px solid #86efac;
+      border-radius: 20px;
+      padding: 15px 24px;
+      font-size: 19px;
       font-weight: 900;
-      box-shadow: 0 8px 25px rgba(239, 68, 68, 0.45);
+      box-shadow: 0 0 24px rgba(74, 222, 128, 0.55);
       cursor: pointer;
     }
-    .controls-hint {
-      margin-top: 18px;
-      font-size: 13px;
-      color: #cbd5e1;
-      line-height: 1.5;
+    .btn-start:active {
+      transform: scale(0.97);
     }
   </style>
 </head>
 <body>
 
 <div id="hud">
-  <div class="pill" id="stagePill">🍄 Этап 1/5</div>
-  <div class="pill" id="coinsPill">🪙 0</div>
-  <div class="pill" id="powerPill">⚡ Сила: 1</div>
-  <div class="pill" id="enemiesPill">👾 Враги: 0</div>
+  <div class="hud-row">
+    <div class="pill" id="hpPill">❤️❤️❤️</div>
+    <div class="lvl-badge-top" id="lvlPill">УРОВЕНЬ 1/3</div>
+    <div class="pill" id="coinsPill">🪙 0</div>
+  </div>
+  <div class="prog-bar-wrap">
+    <div class="prog-labels">
+      <span id="stageName">Ур. 1: Астероидный пояс</span>
+      <span id="progPill">0% до ФИНИША 🏁</span>
+    </div>
+    <div class="prog-track">
+      <div class="prog-fill" id="progFill"></div>
+    </div>
+  </div>
 </div>
 
-<button id="ultBtn" type="button">
-  <span style="font-size:20px;">🔥</span>
-  <span id="ultText">0%</span>
+<button id="jumpBtn" class="touch-btn" type="button">
+  <span style="font-size:20px;background:#fff;color:#15803d;border-radius:6px;padding:1px 6px;">⬆</span>
+  <span>ПРЫЖОК</span>
+</button>
+
+<button id="fireBtn" class="touch-btn" type="button">
+  <span style="font-size:22px;">⚡</span>
+  <span>ОГОНЬ</span>
 </button>
 
 <div id="overlay">
+  <div class="hero-icons">🚀🧢⭐</div>
   <h1 id="ovTitle">
-    <span class="c-yellow">R</span><span class="c-green">E</span><span class="c-blue">N</span><span class="c-red">A</span><span class="c-orange">T</span><span style="color:#fff;">: </span>
+    <span class="c-red">R</span><span class="c-yellow">E</span><span class="c-green">N</span><span class="c-blue">A</span><span class="c-orange">T</span>
+    <span style="color:#fff;"> </span>
     <span class="c-purple">B</span><span class="c-red">R</span><span class="c-yellow">A</span><span class="c-blue">W</span><span class="c-green">L</span>
     <br>
-    <span class="c-red">M</span><span class="c-green">A</span><span class="c-yellow">R</span><span class="c-blue">I</span><span class="c-green">O</span>
+    <span class="c-orange">S</span><span class="c-red">T</span><span class="c-yellow">A</span><span class="c-blue">R</span><span class="c-green">S</span>
   </h1>
-  <p class="desc" id="ovDesc">Марио в комбинезоне выходит на арену! Собирай золотые монетки, разбивай блоки «?», проходи 5 этапов и победи Мега-Босса!</p>
-  <button class="btn-start" id="startBtn" type="button">В БОЙ! 🍄</button>
-  <div class="controls-hint">
-    👈 Левая сторона — бег Марио<br>
-    👉 Правая сторона — прицел или быстрый тап = бросок огня
+  <div class="subtitle" id="ovSub">Пройди 3 уровня и победи Мега-Босса!</div>
+
+  <div class="levels-box" id="levelsBox">
+    <button class="lvl-card unlocked selected" data-lvl="1" type="button">
+      <span class="lvl-left">🪐 Ур. 1: Астероидный пояс</span>
+      <span class="lvl-right" id="status1">▶️ Выбран</span>
+    </button>
+    <button class="lvl-card" data-lvl="2" disabled type="button">
+      <span class="lvl-left">🛸 Ур. 2: Космическая станция</span>
+      <span class="lvl-right" id="status2">🔒 Закрыт</span>
+    </button>
+    <button class="lvl-card" data-lvl="3" disabled type="button">
+      <span class="lvl-left">👾 Ур. 3: Битва с Мега-Боссом</span>
+      <span class="lvl-right" id="status3">🔒 Закрыт</span>
+    </button>
   </div>
+
+  <div class="hint-box" id="ovDesc">
+    👆 <b>Води пальцем по экрану</b> влево-вправо • <b>ПРЫЖОК</b> (двойной прыжок и прыжок на шары) • <b>ОГОНЬ</b> (держи кнопку — бластер бьёт вверх по Боссу и по сторонам!).
+  </div>
+
+  <button class="btn-start" id="startBtn" type="button">ИГРАТЬ 🚀</button>
 </div>
 
 <canvas id="game"></canvas>
@@ -178,17 +318,25 @@
   const ctx = canvas.getContext('2d');
   const overlay = document.getElementById('overlay');
   const ovTitle = document.getElementById('ovTitle');
-  const ovDesc = document.getElementById('ovDesc');
+  const ovSub = document.getElementById('ovSub');
   const startBtn = document.getElementById('startBtn');
-  const ultBtn = document.getElementById('ultBtn');
-  const ultText = document.getElementById('ultText');
-  const stagePill = document.getElementById('stagePill');
+  const jumpBtn = document.getElementById('jumpBtn');
+  const fireBtn = document.getElementById('fireBtn');
+  const hpPill = document.getElementById('hpPill');
   const coinsPill = document.getElementById('coinsPill');
-  const powerPill = document.getElementById('powerPill');
-  const enemiesPill = document.getElementById('enemiesPill');
+  const lvlPill = document.getElementById('lvlPill');
+  const stageName = document.getElementById('stageName');
+  const progPill = document.getElementById('progPill');
+  const progFill = document.getElementById('progFill');
+  const lvlCards = Array.from(document.querySelectorAll('.lvl-card'));
 
   const initialTitleHTML = ovTitle.innerHTML;
-  const TOTAL_STAGES = 5;
+  const STORAGE_KEY = 'renat_brawl_stars_unlocked';
+  const LEVEL_NAMES = {
+    1: 'Ур. 1: Астероидный пояс',
+    2: 'Ур. 2: Космическая станция',
+    3: 'Ур. 3: Битва с Мега-Боссом'
+  };
 
   let W = 0, H = 0, DPR = 1;
   function resize() {
@@ -208,9 +356,7 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) audioCtx = new AC();
     }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
   }
   function playTone(freq, endFreq, dur, type = 'sine', vol = 0.12) {
     if (!audioCtx) return;
@@ -228,778 +374,646 @@
     osc.stop(now + dur);
   }
 
-  const ARENA_W = 1400;
-  const ARENA_H = 1400;
-  let stage = 1;
-  let coins = 0;
+  let maxUnlocked = 1;
+  try {
+    const saved = Number(localStorage.getItem(STORAGE_KEY));
+    if (saved >= 1 && saved <= 3) maxUnlocked = saved;
+  } catch (e) {}
+
+  let selectedLevel = 1;
+  let currentLevel = 1;
   let running = false;
   let lastTime = 0;
+  let coins = 0;
+  let distance = 0;
+  let targetDistance = 8750;
+  let scrollSpeed = 175;
+  let spawnTimer = 0;
+  let fireHeld = false;
+  let fireCooldown = 0;
+  let bgOffset = 0;
 
-  const player = {
-    x: 700, y: 1120, r: 22,
-    hp: 120, maxHp: 120,
-    power: 1,
-    speed: 265,
-    angle: -Math.PI / 2,
-    ammo: 3, maxAmmo: 3, reloadTimer: 0,
-    ult: 0,
+  const mario = {
+    x: 150, y: 0, vy: 0, r: 24,
+    hp: 3, maxHp: 3,
+    jumpsLeft: 2,
     invuln: 0,
-    inBush: false
+    runCycle: 0
   };
 
-  let walls = [];
-  let bushes = [];
-  let qBlocks = [];
-  let items = [];
-  let enemies = [];
-  let bullets = [];
+  let balls = [];
+  let pickups = [];
+  let shots = [];
   let particles = [];
-  let portal = null;
+  let stars = [];
+  let bigBoss = null;
 
-  const leftStick = { id: null, sx: 0, sy: 0, cx: 0, cy: 0, dx: 0, dy: 0 };
-  const rightStick = { id: null, sx: 0, sy: 0, cx: 0, cy: 0, dx: 0, dy: 0, startTime: 0 };
+  for (let i = 0; i < 45; i++) {
+    stars.push({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2, sp: 0.4 + Math.random() * 0.8 });
+  }
+
+  function refreshLevelCards() {
+    if (selectedLevel > maxUnlocked) selectedLevel = maxUnlocked;
+    lvlCards.forEach(card => {
+      const lvl = Number(card.dataset.lvl);
+      const badge = document.getElementById(`status${lvl}`);
+      const isUnlocked = lvl <= maxUnlocked;
+      const isSelected = lvl === selectedLevel;
+      card.disabled = !isUnlocked;
+      card.classList.toggle('unlocked', isUnlocked);
+      card.classList.toggle('selected', isSelected);
+      if (!isUnlocked) {
+        badge.textContent = '🔒 Закрыт';
+      } else if (isSelected) {
+        badge.textContent = '▶️ Выбран';
+      } else {
+        badge.textContent = '✅ Открыт';
+      }
+    });
+  }
+
+  lvlCards.forEach(card => {
+    card.addEventListener('click', () => {
+      const lvl = Number(card.dataset.lvl) || 1;
+      if (lvl <= maxUnlocked) {
+        selectedLevel = lvl;
+        refreshLevelCards();
+      } else {
+        playTone(180, 120, 0.12, 'sawtooth', 0.1);
+      }
+    });
+  });
+
+  function groundY() {
+    return H - 135;
+  }
+
+  function updateHud() {
+    hpPill.textContent = '❤️'.repeat(Math.max(0, mario.hp)) + '🖤'.repeat(Math.max(0, mario.maxHp - mario.hp));
+    coinsPill.textContent = `🪙 ${coins}`;
+    lvlPill.textContent = `УРОВЕНЬ ${currentLevel}/3`;
+    stageName.textContent = LEVEL_NAMES[currentLevel];
+    if (currentLevel === 3 && bigBoss) {
+      const pct = Math.max(0, Math.round((bigBoss.hp / bigBoss.maxHp) * 100));
+      progPill.textContent = `Мега-Шар: ${pct}%`;
+      progFill.style.width = `${pct}%`;
+    } else {
+      const pct = Math.min(100, Math.round((distance / targetDistance) * 100));
+      progPill.textContent = `${pct}% до ФИНИША 🏁`;
+      progFill.style.width = `${pct}%`;
+    }
+  }
 
   function spawnParticles(x, y, color, count = 10) {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
-      const sp = 60 + Math.random() * 190;
+      const sp = 50 + Math.random() * 170;
       particles.push({
         x, y,
         vx: Math.cos(a) * sp,
         vy: Math.sin(a) * sp,
         r: 3 + Math.random() * 4,
         color,
-        life: 0.45 + Math.random() * 0.25
+        life: 0.4 + Math.random() * 0.25
       });
     }
   }
 
-  function buildStage(num) {
-    stage = num;
-    walls = [];
-    bushes = [];
-    qBlocks = [];
-    items = [];
-    enemies = [];
-    bullets = [];
-    portal = null;
+  function setupLevel(lvl) {
+    currentLevel = lvl;
+    distance = 0;
+    spawnTimer = 0.35;
+    balls = [];
+    pickups = [];
+    shots = [];
+    particles = [];
+    bigBoss = null;
 
-    player.x = ARENA_W / 2;
-    player.y = ARENA_H - 200;
-    player.hp = Math.min(player.maxHp, player.hp + 35);
-    player.ammo = player.maxAmmo;
-    player.invuln = 1.2;
+    mario.x = Math.min(130, W * 0.28);
+    mario.y = groundY();
+    mario.vy = 0;
+    mario.hp = 3;
+    mario.maxHp = 3;
+    mario.jumpsLeft = 2;
+    mario.invuln = 1.0;
 
-    walls = [
-      { x: 320, y: 460, w: 180, h: 48 },
-      { x: 900, y: 460, w: 180, h: 48 },
-      { x: 590, y: 720, w: 220, h: 48 },
-      { x: 340, y: 940, w: 160, h: 48 },
-      { x: 900, y: 940, w: 160, h: 48 }
-    ];
-
-    bushes = [
-      { x: 140, y: 580, w: 170, h: 170 },
-      { x: 1090, y: 580, w: 170, h: 170 },
-      { x: 615, y: 340, w: 170, h: 120 }
-    ];
-
-    const blockSpots = [
-      [240, 260], [1160, 260], [700, 560], [240, 1080], [1160, 1080]
-    ];
-    blockSpots.forEach(([bx, by]) => {
-      qBlocks.push({ x: bx, y: by, r: 26, hp: 35, used: false });
-    });
-
-    for (let m = 0; m < 6; m++) {
-      items.push({
-        kind: 'coin',
-        x: 260 + ((m * 190) % 880),
-        y: 340 + ((m * 150) % 660)
-      });
-    }
-
-    if (num === 1) {
-      enemies.push(makeEnemy('goomba', 400, 280));
-      enemies.push(makeEnemy('goomba', 1000, 280));
-      enemies.push(makeEnemy('goomba', 700, 220));
-    } else if (num === 2) {
-      enemies.push(makeEnemy('goomba', 320, 260));
-      enemies.push(makeEnemy('goomba', 1080, 260));
-      enemies.push(makeEnemy('piranha', 500, 360));
-      enemies.push(makeEnemy('piranha', 900, 360));
-    } else if (num === 3) {
-      enemies.push(makeEnemy('goomba', 280, 300));
-      enemies.push(makeEnemy('goomba', 1120, 300));
-      enemies.push(makeEnemy('piranha', 500, 260));
-      enemies.push(makeEnemy('piranha', 900, 260));
-      enemies.push(makeEnemy('goomba', 700, 420));
-    } else if (num === 4) {
-      enemies.push(makeEnemy('piranha', 320, 280));
-      enemies.push(makeEnemy('piranha', 1080, 280));
-      enemies.push(makeEnemy('goomba', 520, 360));
-      enemies.push(makeEnemy('goomba', 880, 360));
-      enemies.push(makeEnemy('piranha', 700, 220));
+    if (lvl === 1) {
+      scrollSpeed = 175;
+      targetDistance = scrollSpeed * 50;
+    } else if (lvl === 2) {
+      scrollSpeed = 205;
+      targetDistance = scrollSpeed * 55;
     } else {
-      enemies.push(makeEnemy('boss', 700, 280));
-      enemies.push(makeEnemy('goomba', 340, 300));
-      enemies.push(makeEnemy('goomba', 1060, 300));
+      scrollSpeed = 155;
+      targetDistance = scrollSpeed * 55;
+      bigBoss = {
+        x: W * 0.5,
+        y: Math.max(175, H * 0.27),
+        baseY: Math.max(175, H * 0.27),
+        r: 58,
+        hp: 750,
+        maxHp: 750,
+        dir: 1,
+        shotTimer: 1.15,
+        t: 0
+      };
     }
     updateHud();
   }
 
-  function makeEnemy(type, x, y) {
-    if (type === 'goomba') {
-      return { type, x, y, r: 22, hp: 75, maxHp: 75, speed: 145, cd: 1.35, color: '#b45309' };
-    }
-    if (type === 'piranha') {
-      return { type, x, y, r: 25, hp: 105, maxHp: 105, speed: 75, cd: 1.65, color: '#16a34a' };
-    }
-    return { type: 'boss', x, y, r: 50, hp: 520, maxHp: 520, speed: 95, cd: 1.35, phase: 0, color: '#dc2626' };
-  }
-
-  function updateHud() {
-    stagePill.textContent = `🍄 Этап ${stage}/${TOTAL_STAGES}`;
-    coinsPill.textContent = `🪙 ${coins}`;
-    powerPill.textContent = `⚡ Сила: ${player.power}`;
-    enemiesPill.textContent = `👾 Враги: ${enemies.length}`;
-    ultText.textContent = `${Math.min(100, Math.floor(player.ult))}%`;
-    if (player.ult >= 100) {
-      ultBtn.classList.add('ready');
-      ultText.textContent = 'ОГОНЬ!';
-    } else {
-      ultBtn.classList.remove('ready');
+  function doJump() {
+    unlockAudio();
+    if (!running) return;
+    if (mario.jumpsLeft > 0) {
+      mario.vy = -560;
+      mario.jumpsLeft -= 1;
+      playTone(300, 620, 0.14, 'sine', 0.13);
+      spawnParticles(mario.x, mario.y + 18, '#4ade80', 7);
     }
   }
 
-  function fireBullet(angle, isUlt = false) {
-    if (!isUlt) {
-      if (player.ammo < 1) return;
-      player.ammo -= 1;
-      player.angle = angle;
-      const dmg = 26 + (player.power - 1) * 8;
-      bullets.push({
-        fromPlayer: true,
-        x: player.x + Math.cos(angle) * 26,
-        y: player.y + Math.sin(angle) * 26,
-        vx: Math.cos(angle) * 640,
-        vy: Math.sin(angle) * 640,
-        r: 10,
-        dmg,
-        life: 0.8,
-        color: '#f97316'
+  function doShoot() {
+    unlockAudio();
+    if (!running || fireCooldown > 0) return;
+    fireCooldown = 0.2;
+
+    shots.push({ x: mario.x, y: mario.y - 26, vx: 0, vy: -720, r: 10, dmg: 18 });
+
+    if (bigBoss) {
+      const ang = Math.atan2(bigBoss.y - (mario.y - 22), bigBoss.x - mario.x);
+      shots.push({
+        x: mario.x,
+        y: mario.y - 22,
+        vx: Math.cos(ang) * 760,
+        vy: Math.sin(ang) * 760,
+        r: 11,
+        dmg: 22
       });
-      playTone(620, 280, 0.11, 'triangle', 0.12);
     } else {
-      player.ult = 0;
-      updateHud();
-      const dmg = 38 + (player.power - 1) * 10;
-      for (let i = -3; i <= 3; i++) {
-        const a = angle + i * 0.16;
-        bullets.push({
-          fromPlayer: true,
-          pierce: true,
-          x: player.x + Math.cos(a) * 28,
-          y: player.y + Math.sin(a) * 28,
-          vx: Math.cos(a) * 700,
-          vy: Math.sin(a) * 700,
-          r: 14,
-          dmg,
-          life: 0.95,
-          color: '#fde047'
-        });
+      shots.push({ x: mario.x + 22, y: mario.y - 8, vx: 650, vy: 0, r: 10, dmg: 20 });
+    }
+
+    if (balls.length > 0) {
+      let nearest = balls[0];
+      let bestD = Infinity;
+      for (const b of balls) {
+        const d = Math.hypot(b.x - mario.x, b.y - mario.y);
+        if (d < bestD) { bestD = d; nearest = b; }
       }
-      playTone(240, 920, 0.35, 'sawtooth', 0.18);
-      spawnParticles(player.x, player.y, '#fde047', 22);
-    }
-  }
-
-  function autoAimAngle() {
-    let best = null;
-    let bestDist = 540;
-    enemies.forEach(e => {
-      const d = Math.hypot(e.x - player.x, e.y - player.y);
-      if (d < bestDist) { bestDist = d; best = e; }
-    });
-    if (!best) {
-      qBlocks.forEach(b => {
-        if (!b.used) {
-          const d = Math.hypot(b.x - player.x, b.y - player.y);
-          if (d < bestDist) { bestDist = d; best = b; }
-        }
+      const a2 = Math.atan2(nearest.y - (mario.y - 16), nearest.x - mario.x);
+      shots.push({
+        x: mario.x,
+        y: mario.y - 16,
+        vx: Math.cos(a2) * 680,
+        vy: Math.sin(a2) * 680,
+        r: 9,
+        dmg: 18
       });
     }
-    return best ? Math.atan2(best.y - player.y, best.x - player.x) : player.angle;
+
+    playTone(680, 290, 0.1, 'triangle', 0.12);
   }
 
-  ultBtn.addEventListener('touchstart', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    unlockAudio();
-    if (running && player.ult >= 100) {
-      fireBullet(autoAimAngle(), true);
-    }
-  }, { passive: false });
+  jumpBtn.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); doJump(); }, { passive: false });
+  jumpBtn.addEventListener('click', doJump);
 
-  ultBtn.addEventListener('click', () => {
-    unlockAudio();
-    if (running && player.ult >= 100) {
-      fireBullet(autoAimAngle(), true);
-    }
-  });
+  fireBtn.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); fireHeld = true; doShoot(); }, { passive: false });
+  fireBtn.addEventListener('touchend', () => { fireHeld = false; });
+  fireBtn.addEventListener('touchcancel', () => { fireHeld = false; });
+  fireBtn.addEventListener('mousedown', () => { fireHeld = true; doShoot(); });
+  fireBtn.addEventListener('mouseup', () => { fireHeld = false; });
 
+  let dragActive = false;
   canvas.addEventListener('touchstart', (e) => {
     e.preventDefault();
     unlockAudio();
     if (!running) return;
-    for (const t of e.changedTouches) {
-      if (t.clientX < W * 0.5 && leftStick.id === null) {
-        leftStick.id = t.identifier;
-        leftStick.sx = leftStick.cx = t.clientX;
-        leftStick.sy = leftStick.cy = t.clientY;
-        leftStick.dx = leftStick.dy = 0;
-      } else if (t.clientX >= W * 0.5 && rightStick.id === null) {
-        rightStick.id = t.identifier;
-        rightStick.sx = rightStick.cx = t.clientX;
-        rightStick.sy = rightStick.cy = t.clientY;
-        rightStick.dx = rightStick.dy = 0;
-        rightStick.startTime = performance.now();
-      }
+    const t = e.changedTouches[0];
+    if (t && t.clientY < H - 120) {
+      dragActive = true;
+      mario.x = Math.max(40, Math.min(W - 40, t.clientX));
     }
   }, { passive: false });
 
   canvas.addEventListener('touchmove', (e) => {
     e.preventDefault();
-    const maxR = 52;
-    for (const t of e.changedTouches) {
-      if (t.identifier === leftStick.id) {
-        leftStick.cx = t.clientX;
-        leftStick.cy = t.clientY;
-        const vx = t.clientX - leftStick.sx;
-        const vy = t.clientY - leftStick.sy;
-        const dist = Math.hypot(vx, vy);
-        const clamped = Math.min(dist, maxR);
-        const ang = Math.atan2(vy, vx);
-        leftStick.dx = dist > 6 ? (Math.cos(ang) * clamped) / maxR : 0;
-        leftStick.dy = dist > 6 ? (Math.sin(ang) * clamped) / maxR : 0;
-      } else if (t.identifier === rightStick.id) {
-        rightStick.cx = t.clientX;
-        rightStick.cy = t.clientY;
-        const vx = t.clientX - rightStick.sx;
-        const vy = t.clientY - rightStick.sy;
-        const dist = Math.hypot(vx, vy);
-        const clamped = Math.min(dist, maxR);
-        const ang = Math.atan2(vy, vx);
-        rightStick.dx = dist > 10 ? (Math.cos(ang) * clamped) / maxR : 0;
-        rightStick.dy = dist > 10 ? (Math.sin(ang) * clamped) / maxR : 0;
-        if (dist > 10) player.angle = ang;
-      }
-    }
+    if (!running || !dragActive) return;
+    const t = e.changedTouches[0];
+    if (t) mario.x = Math.max(40, Math.min(W - 40, t.clientX));
   }, { passive: false });
 
-  function endTouch(e) {
-    for (const t of e.changedTouches) {
-      if (t.identifier === leftStick.id) {
-        leftStick.id = null;
-        leftStick.dx = leftStick.dy = 0;
-      } else if (t.identifier === rightStick.id) {
-        const elapsed = performance.now() - rightStick.startTime;
-        const dragDist = Math.hypot(rightStick.cx - rightStick.sx, rightStick.cy - rightStick.sy);
-        if (running) {
-          if (dragDist < 14 && elapsed < 260) {
-            fireBullet(autoAimAngle(), false);
-          } else if (dragDist >= 14) {
-            fireBullet(Math.atan2(rightStick.cy - rightStick.sy, rightStick.cx - rightStick.sx), false);
-          }
-        }
-        rightStick.id = null;
-        rightStick.dx = rightStick.dy = 0;
-      }
-    }
-  }
-  canvas.addEventListener('touchend', endTouch);
-  canvas.addEventListener('touchcancel', endTouch);
+  canvas.addEventListener('touchend', () => { dragActive = false; });
+  canvas.addEventListener('touchcancel', () => { dragActive = false; });
 
-  function resolveWallCollision(obj) {
-    obj.x = Math.max(obj.r + 20, Math.min(ARENA_W - obj.r - 20, obj.x));
-    obj.y = Math.max(obj.r + 20, Math.min(ARENA_H - obj.r - 20, obj.y));
-    for (const w of walls) {
-      const closestX = Math.max(w.x, Math.min(obj.x, w.x + w.w));
-      const closestY = Math.max(w.y, Math.min(obj.y, w.y + w.h));
-      const dx = obj.x - closestX;
-      const dy = obj.y - closestY;
-      const dist = Math.hypot(dx, dy);
-      if (dist < obj.r) {
-        if (dist === 0) {
-          obj.y -= obj.r;
-        } else {
-          const push = obj.r - dist;
-          obj.x += (dx / dist) * push;
-          obj.y += (dy / dist) * push;
-        }
-      }
+  function spawnFallingObjects() {
+    const spawnX = 45 + Math.random() * Math.max(80, W - 90);
+    const roll = Math.random();
+    if (roll < 0.52) {
+      const r = currentLevel === 2 ? 18 + Math.random() * 10 : 16 + Math.random() * 8;
+      balls.push({
+        x: spawnX,
+        y: 88,
+        vx: (Math.random() - 0.5) * 75,
+        vy: (currentLevel === 2 ? 235 : 185) + Math.random() * 75,
+        r,
+        hp: 20
+      });
+    } else if (roll < 0.84) {
+      pickups.push({ kind: 'coin', x: spawnX, y: 88, vy: 155 + Math.random() * 55, r: 14 });
+    } else {
+      pickups.push({ kind: 'heart', x: spawnX, y: 88, vy: 150 + Math.random() * 45, r: 15 });
     }
   }
 
-  function bulletHitsWall(b) {
-    if (b.x < 15 || b.x > ARENA_W - 15 || b.y < 15 || b.y > ARENA_H - 15) return true;
-    for (const w of walls) {
-      if (b.x + b.r > w.x && b.x - b.r < w.x + w.w && b.y + b.r > w.y && b.y - b.r < w.y + w.h) {
-        return true;
-      }
+  function hurtMario() {
+    if (mario.invuln > 0) return;
+    mario.hp -= 1;
+    mario.invuln = 0.9;
+    spawnParticles(mario.x, mario.y, '#ef4444', 14);
+    playTone(180, 75, 0.2, 'sawtooth', 0.16);
+    updateHud();
+    if (mario.hp <= 0) {
+      running = false;
+      fireHeld = false;
+      ovTitle.innerHTML = initialTitleHTML;
+      ovSub.textContent = `Уровень ${currentLevel}/3 • Собрано монет: 🪙 ${coins}`;
+      startBtn.textContent = 'ИГРАТЬ СНОВА 🔄';
+      refreshLevelCards();
+      overlay.classList.remove('hidden');
     }
-    return false;
+  }
+
+  function finishLevelWin() {
+    running = false;
+    fireHeld = false;
+    playTone(523, 1046, 0.45, 'triangle', 0.2);
+    ovTitle.innerHTML = initialTitleHTML;
+    if (currentLevel < 3) {
+      const nextLvl = currentLevel + 1;
+      maxUnlocked = Math.max(maxUnlocked, nextLvl);
+      try { localStorage.setItem(STORAGE_KEY, String(maxUnlocked)); } catch (e) {}
+      selectedLevel = nextLvl;
+      ovSub.textContent = `Уровень ${currentLevel} пройден! Уровень ${nextLvl} открыт!`;
+      startBtn.textContent = `ИГРАТЬ УР. ${nextLvl} 🚀`;
+    } else {
+      ovSub.textContent = `ПОБЕДА, RENAT! 🏆 Мега-Шар побеждён! Монет: 🪙 ${coins}`;
+      startBtn.textContent = 'ИГРАТЬ СНОВА 🔄';
+    }
+    refreshLevelCards();
+    overlay.classList.remove('hidden');
   }
 
   function update(dt) {
     if (!running) return;
 
-    if (player.ammo < player.maxAmmo) {
-      player.reloadTimer += dt;
-      if (player.reloadTimer >= 0.7) {
-        player.reloadTimer = 0;
-        player.ammo++;
-      }
+    bgOffset = (bgOffset + scrollSpeed * dt) % 120;
+    distance += scrollSpeed * dt;
+    if (fireCooldown > 0) fireCooldown -= dt;
+    if (fireHeld && fireCooldown <= 0) doShoot();
+    if (mario.invuln > 0) mario.invuln -= dt;
+    mario.runCycle += dt * 11;
+
+    mario.vy += 1280 * dt;
+    mario.y += mario.vy * dt;
+    const floor = groundY();
+    if (mario.y >= floor) {
+      mario.y = floor;
+      mario.vy = 0;
+      mario.jumpsLeft = 2;
     }
-    if (player.invuln > 0) player.invuln -= dt;
 
-    player.x += leftStick.dx * player.speed * dt;
-    player.y += leftStick.dy * player.speed * dt;
-    if (Math.hypot(leftStick.dx, leftStick.dy) > 0.15 && rightStick.id === null) {
-      player.angle = Math.atan2(leftStick.dy, leftStick.dx);
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      spawnFallingObjects();
+      spawnTimer = currentLevel === 2 ? 0.6 : 0.82;
     }
-    resolveWallCollision(player);
 
-    player.inBush = bushes.some(b =>
-      player.x > b.x && player.x < b.x + b.w && player.y > b.y && player.y < b.y + b.h
-    );
+    if (currentLevel === 3 && bigBoss) {
+      bigBoss.t += dt * 1.9;
+      bigBoss.y = bigBoss.baseY + Math.sin(bigBoss.t) * 45;
+      bigBoss.x += bigBoss.dir * 115 * dt;
+      const minBossX = 85;
+      const maxBossX = Math.max(minBossX + 40, W - 85);
+      if (bigBoss.x < minBossX) { bigBoss.x = minBossX; bigBoss.dir = 1; }
+      if (bigBoss.x > maxBossX) { bigBoss.x = maxBossX; bigBoss.dir = -1; }
 
-    for (let i = items.length - 1; i >= 0; i--) {
-      const it = items[i];
-      if (Math.hypot(player.x - it.x, player.y - it.y) < player.r + 20) {
-        if (it.kind === 'coin') {
-          coins += 1;
-          playTone(780, 1180, 0.12, 'sine', 0.12);
-          spawnParticles(it.x, it.y, '#facc15', 8);
-        } else {
-          player.power += 1;
-          player.maxHp += 15;
-          player.hp = Math.min(player.maxHp, player.hp + 35);
-          playTone(580, 980, 0.16, 'sine', 0.14);
-          spawnParticles(it.x, it.y, '#ef4444', 14);
+      bigBoss.shotTimer -= dt;
+      if (bigBoss.shotTimer <= 0) {
+        bigBoss.shotTimer = 1.25;
+        for (let k = -1; k <= 1; k++) {
+          balls.push({
+            x: bigBoss.x + k * 28,
+            y: bigBoss.y + bigBoss.r * 0.65,
+            vx: k * 75,
+            vy: 235,
+            r: 18,
+            hp: 24
+          });
         }
-        items.splice(i, 1);
-        updateHud();
+      }
+
+      if (Math.hypot(mario.x - bigBoss.x, mario.y - bigBoss.y) < mario.r + bigBoss.r) {
+        if (mario.vy > 0 && mario.y < bigBoss.y) {
+          mario.vy = -520;
+          bigBoss.hp -= 55;
+          spawnParticles(bigBoss.x, bigBoss.y - bigBoss.r * 0.5, '#fde047', 16);
+          playTone(460, 880, 0.14, 'sine', 0.16);
+          updateHud();
+          if (bigBoss.hp <= 0) {
+            spawnParticles(bigBoss.x, bigBoss.y, '#ef4444', 30);
+            coins += 25;
+            updateHud();
+            finishLevelWin();
+            return;
+          }
+        } else {
+          hurtMario();
+        }
       }
     }
 
-    for (let i = bullets.length - 1; i >= 0; i--) {
-      const b = bullets[i];
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      b.life -= dt;
-
-      if (b.life <= 0 || bulletHitsWall(b)) {
-        spawnParticles(b.x, b.y, b.color, 5);
-        bullets.splice(i, 1);
+    for (let i = shots.length - 1; i >= 0; i--) {
+      const s = shots[i];
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      if (s.x > W + 40 || s.x < -40 || s.y < -40 || s.y > H + 40) {
+        shots.splice(i, 1);
         continue;
       }
 
-      if (b.fromPlayer) {
-        let hit = false;
-        for (const qb of qBlocks) {
-          if (!qb.used && Math.hypot(b.x - qb.x, b.y - qb.y) < b.r + qb.r) {
-            qb.hp -= b.dmg;
-            hit = true;
-            spawnParticles(b.x, b.y, '#fde047', 6);
-            if (qb.hp <= 0) {
-              qb.used = true;
-              items.push({ kind: Math.random() < 0.65 ? 'mushroom' : 'coin', x: qb.x, y: qb.y });
-              coins += 2;
-              spawnParticles(qb.x, qb.y, '#f59e0b', 16);
-              playTone(320, 760, 0.18, 'triangle', 0.14);
-              updateHud();
-            }
-            break;
+      if (bigBoss && Math.hypot(s.x - bigBoss.x, s.y - bigBoss.y) < s.r + bigBoss.r) {
+        bigBoss.hp -= s.dmg;
+        spawnParticles(s.x, s.y, '#fde047', 7);
+        shots.splice(i, 1);
+        updateHud();
+        if (bigBoss.hp <= 0) {
+          spawnParticles(bigBoss.x, bigBoss.y, '#ef4444', 30);
+          coins += 25;
+          updateHud();
+          finishLevelWin();
+          return;
+        }
+        continue;
+      }
+
+      for (let j = balls.length - 1; j >= 0; j--) {
+        const b = balls[j];
+        if (Math.hypot(s.x - b.x, s.y - b.y) < s.r + b.r) {
+          b.hp -= s.dmg;
+          spawnParticles(s.x, s.y, '#fb923c', 6);
+          shots.splice(i, 1);
+          if (b.hp <= 0) {
+            spawnParticles(b.x, b.y, '#f43f5e', 12);
+            coins += 2;
+            balls.splice(j, 1);
+            updateHud();
           }
-        }
-        if (!hit || b.pierce) {
-          for (let j = enemies.length - 1; j >= 0; j--) {
-            const en = enemies[j];
-            if (Math.hypot(b.x - en.x, b.y - en.y) < b.r + en.r) {
-              en.hp -= b.dmg;
-              hit = true;
-              player.ult = Math.min(100, player.ult + 22);
-              updateHud();
-              spawnParticles(b.x, b.y, '#facc15', 8);
-              playTone(320, 180, 0.08, 'triangle', 0.1);
-              if (en.hp <= 0) {
-                items.push({ kind: 'coin', x: en.x, y: en.y });
-                coins += 3;
-                spawnParticles(en.x, en.y, en.color, 20);
-                playTone(200, 70, 0.25, 'sawtooth', 0.15);
-                enemies.splice(j, 1);
-                updateHud();
-              }
-              break;
-            }
-          }
-        }
-        if (hit && !b.pierce) {
-          bullets.splice(i, 1);
-        }
-      } else {
-        if (Math.hypot(b.x - player.x, b.y - player.y) < b.r + player.r) {
-          bullets.splice(i, 1);
-          damagePlayer(b.dmg);
+          break;
         }
       }
     }
 
-    enemies.forEach(en => {
-      const dist = Math.hypot(player.x - en.x, player.y - en.y);
-      const ang = Math.atan2(player.y - en.y, player.x - en.x);
-      const seesPlayer = !player.inBush || dist < 140;
+    for (let i = balls.length - 1; i >= 0; i--) {
+      const b = balls[i];
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      if (b.x < b.r + 10) { b.x = b.r + 10; b.vx *= -1; }
+      if (b.x > W - b.r - 10) { b.x = W - b.r - 10; b.vx *= -1; }
 
-      if (seesPlayer) {
-        const stopDist = en.type === 'goomba' ? 95 : 240;
-        if (dist > stopDist) {
-          en.x += Math.cos(ang) * en.speed * dt;
-          en.y += Math.sin(ang) * en.speed * dt;
-          resolveWallCollision(en);
+      const dist = Math.hypot(b.x - mario.x, b.y - mario.y);
+      if (dist < b.r + mario.r - 3) {
+        if (mario.vy > 80 && mario.y < b.y) {
+          mario.vy = -440;
+          coins += 2;
+          spawnParticles(b.x, b.y, '#4ade80', 12);
+          playTone(460, 820, 0.12, 'sine', 0.13);
+          balls.splice(i, 1);
+          updateHud();
+        } else {
+          balls.splice(i, 1);
+          hurtMario();
         }
-        en.cd -= dt;
-        if (en.cd <= 0) {
-          if (en.type === 'goomba') {
-            en.cd = 1.55;
-            bullets.push({
-              fromPlayer: false, x: en.x, y: en.y,
-              vx: Math.cos(ang) * 340, vy: Math.sin(ang) * 340,
-              r: 8, dmg: 12, life: 1.4, color: '#fb923c'
-            });
-          } else if (en.type === 'piranha') {
-            en.cd = 1.75;
-            [-0.18, 0.18].forEach(off => {
-              bullets.push({
-                fromPlayer: false, x: en.x, y: en.y,
-                vx: Math.cos(ang + off) * 360, vy: Math.sin(ang + off) * 360,
-                r: 8, dmg: 13, life: 1.5, color: '#4ade80'
-              });
-            });
-          } else if (en.type === 'boss') {
-            en.cd = 1.4;
-            en.phase = (en.phase + 1) % 2;
-            if (en.phase === 0) {
-              for (let k = -2; k <= 2; k++) {
-                const a = ang + k * 0.22;
-                bullets.push({
-                  fromPlayer: false, x: en.x, y: en.y,
-                  vx: Math.cos(a) * 360, vy: Math.sin(a) * 360,
-                  r: 10, dmg: 14, life: 1.8, color: '#f97316'
-                });
-              }
-            } else {
-              for (let k = 0; k < 8; k++) {
-                const a = (Math.PI * 2 * k) / 8;
-                bullets.push({
-                  fromPlayer: false, x: en.x, y: en.y,
-                  vx: Math.cos(a) * 310, vy: Math.sin(a) * 310,
-                  r: 9, dmg: 14, life: 1.8, color: '#ef4444'
-                });
-              }
-            }
-          }
-        }
+        continue;
       }
-    });
-
-    if (enemies.length === 0 && !portal) {
-      if (stage < TOTAL_STAGES) {
-        portal = { x: ARENA_W / 2, y: 240, r: 46, t: 0 };
-        playTone(440, 880, 0.35, 'sine', 0.16);
-      } else {
-        running = false;
-        playTone(523, 1046, 0.5, 'triangle', 0.2);
-        ovTitle.textContent = 'ПОБЕДА, РЕНАТ! 🏆';
-        ovDesc.textContent = `Марио прошёл все ${TOTAL_STAGES} этапа, собрал 🪙 ${coins} монет и победил Мега-Босса с силой ⚡ ${player.power}!`;
-        startBtn.textContent = 'ИГРАТЬ СНОВА 🔄';
-        overlay.classList.remove('hidden');
-      }
+      if (b.y > floor + 35) balls.splice(i, 1);
     }
 
-    if (portal) {
-      portal.t += dt;
-      if (Math.hypot(player.x - portal.x, player.y - portal.y) < player.r + portal.r) {
-        buildStage(stage + 1);
+    for (let i = pickups.length - 1; i >= 0; i--) {
+      const p = pickups[i];
+      p.y += p.vy * dt;
+      if (Math.hypot(p.x - mario.x, p.y - mario.y) < p.r + mario.r + 4) {
+        if (p.kind === 'coin') {
+          coins += 1;
+          playTone(840, 1260, 0.11, 'sine', 0.12);
+          spawnParticles(p.x, p.y, '#facc15', 8);
+        } else {
+          if (mario.hp < mario.maxHp) mario.hp += 1;
+          coins += 2;
+          playTone(520, 880, 0.15, 'triangle', 0.13);
+          spawnParticles(p.x, p.y, '#f43f5e', 10);
+        }
+        pickups.splice(i, 1);
+        updateHud();
+        continue;
       }
+      if (p.y > floor + 35) pickups.splice(i, 1);
     }
 
     for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.life -= dt;
-      if (p.life <= 0) particles.splice(i, 1);
+      const pt = particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) particles.splice(i, 1);
     }
+
+    updateHud();
+    if (currentLevel < 3 && distance >= targetDistance) finishLevelWin();
   }
 
-  function damagePlayer(dmg) {
-    if (player.invuln > 0) return;
-    player.hp -= dmg;
-    player.invuln = 0.45;
-    spawnParticles(player.x, player.y, '#ef4444', 10);
-    playTone(160, 80, 0.15, 'sawtooth', 0.14);
-    if (player.hp <= 0) {
-      running = false;
-      ovTitle.textContent = 'ПОЧТИ ПОЛУЧИЛОСЬ! 💥';
-      ovDesc.textContent = `Этап ${stage}/${TOTAL_STAGES}, монет: 🪙 ${coins}. Разбивай блоки «?» и бери супер-грибы!`;
-      startBtn.textContent = 'ИГРАТЬ СНОВА 🔄';
-      overlay.classList.remove('hidden');
-    }
-  }
-
-  function drawMario(x, y, angle, inBush) {
+  function drawMario(x, y, cycle, invuln) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.globalAlpha = inBush ? 0.5 : 1;
+    if (invuln > 0 && Math.floor(invuln * 16) % 2 === 0) ctx.globalAlpha = 0.55;
+
+    const stride = Math.sin(cycle) * 7;
+
+    ctx.fillStyle = '#1d4ed8';
+    ctx.beginPath();
+    ctx.roundRect(-12 + stride * 0.4, 8, 9, 14, 4);
+    ctx.roundRect(3 - stride * 0.4, 8, 9, 14, 4);
+    ctx.fill();
 
     ctx.fillStyle = '#2563eb';
     ctx.beginPath();
-    ctx.roundRect(-16, 2, 32, 20, 8);
+    ctx.roundRect(-15, -4, 30, 18, 7);
     ctx.fill();
 
     ctx.fillStyle = '#facc15';
     ctx.beginPath();
-    ctx.arc(-8, 8, 3, 0, Math.PI * 2);
-    ctx.arc(8, 8, 3, 0, Math.PI * 2);
+    ctx.arc(-7, 3, 2.8, 0, Math.PI * 2);
+    ctx.arc(7, 3, 2.8, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = '#fde68a';
     ctx.beginPath();
-    ctx.arc(0, -6, 15, 0, Math.PI * 2);
+    ctx.arc(0, -13, 15, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = '#451a03';
     ctx.beginPath();
-    ctx.roundRect(-10, -2, 20, 5, 2);
+    ctx.roundRect(-9, -9, 18, 4.5, 2);
     ctx.fill();
 
-    ctx.fillStyle = '#1e293b';
+    ctx.fillStyle = '#0f172a';
     ctx.beginPath();
-    ctx.arc(-5, -8, 2.4, 0, Math.PI * 2);
-    ctx.arc(5, -8, 2.4, 0, Math.PI * 2);
+    ctx.arc(-4.5, -15, 2.3, 0, Math.PI * 2);
+    ctx.arc(5.5, -15, 2.3, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = '#ef4444';
     ctx.beginPath();
-    ctx.arc(0, -12, 16, Math.PI * 1.05, Math.PI * 1.95);
+    ctx.arc(0, -19, 16, Math.PI * 1.05, Math.PI * 1.95);
     ctx.closePath();
     ctx.fill();
-    ctx.fillRect(-19, -14, 38, 5);
+    ctx.fillRect(-16, -21, 36, 5);
 
     ctx.fillStyle = '#fff';
     ctx.beginPath();
-    ctx.arc(0, -18, 5.5, 0, Math.PI * 2);
+    ctx.arc(2, -25, 6.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#ef4444';
-    ctx.font = '900 8px sans-serif';
+    ctx.font = '900 9px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('M', 0, -15.5);
-
-    ctx.strokeStyle = '#f97316';
-    ctx.lineWidth = 5;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(angle) * 14, Math.sin(angle) * 14);
-    ctx.lineTo(Math.cos(angle) * 28, Math.sin(angle) * 28);
-    ctx.stroke();
+    ctx.fillText('R', 2, -22);
 
     ctx.restore();
   }
 
   function draw() {
-    ctx.fillStyle = '#14263c';
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    if (currentLevel === 1) {
+      grad.addColorStop(0, '#0a1128');
+      grad.addColorStop(1, '#182859');
+    } else if (currentLevel === 2) {
+      grad.addColorStop(0, '#141138');
+      grad.addColorStop(1, '#3b1878');
+    } else {
+      grad.addColorStop(0, '#2d0b1e');
+      grad.addColorStop(1, '#161b47');
+    }
+    ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    const camX = Math.max(0, Math.min(ARENA_W - W, player.x - W / 2));
-    const camY = Math.max(0, Math.min(ARENA_H - H, player.y - H / 2));
+    ctx.fillStyle = '#fff';
+    stars.forEach(st => {
+      const sx = ((st.x * W - bgOffset * st.sp * 2.5) % W + W) % W;
+      const sy = st.y * (H - 160);
+      ctx.beginPath();
+      ctx.arc(sx, sy, st.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
 
-    ctx.save();
-    ctx.translate(-camX, -camY);
+    const floor = groundY();
+    ctx.fillStyle = '#4f46e5';
+    ctx.fillRect(0, floor + 22, W, 16);
+    ctx.fillStyle = '#1e1b4b';
+    ctx.fillRect(0, floor + 38, W, H - floor);
 
-    ctx.fillStyle = stage <= 2 ? '#1e3a5f' : stage <= 4 ? '#1b3b2b' : '#3b1828';
-    ctx.fillRect(0, 0, ARENA_W, ARENA_H);
-
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.lineWidth = 2;
-    for (let x = 0; x <= ARENA_W; x += 80) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ARENA_H); ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+    for (let x = -bgOffset; x < W + 120; x += 120) {
+      ctx.fillRect(x, floor + 26, 48, 7);
     }
-    for (let y = 0; y <= ARENA_H; y += 80) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(ARENA_W, y); ctx.stroke();
-    }
 
-    ctx.strokeStyle = '#facc15';
-    ctx.lineWidth = 8;
-    ctx.strokeRect(12, 12, ARENA_W - 24, ARENA_H - 24);
-
-    if (portal) {
+    if (bigBoss) {
       ctx.save();
-      ctx.translate(portal.x, portal.y);
-      ctx.rotate(portal.t * 2.5);
-      const grad = ctx.createRadialGradient(0, 0, 8, 0, 0, portal.r);
-      grad.addColorStop(0, '#fff');
-      grad.addColorStop(0.5, '#4ade80');
-      grad.addColorStop(1, 'rgba(74, 222, 128, 0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath(); ctx.arc(0, 0, portal.r + 10, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(mario.x, mario.y - 26);
+      ctx.lineTo(bigBoss.x, bigBoss.y + bigBoss.r);
+      ctx.stroke();
       ctx.restore();
 
+      ctx.save();
+      ctx.translate(bigBoss.x, bigBoss.y);
+      const bGrad = ctx.createRadialGradient(-16, -16, 10, 0, 0, bigBoss.r);
+      bGrad.addColorStop(0, '#fb7185');
+      bGrad.addColorStop(0.65, '#e11d48');
+      bGrad.addColorStop(1, '#4c0519');
+      ctx.fillStyle = bGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, bigBoss.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
       ctx.fillStyle = '#fff';
-      ctx.font = '900 14px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('СЛЕДУЮЩИЙ ЭТАП 🏁', portal.x, portal.y - portal.r - 8);
+      ctx.beginPath();
+      ctx.arc(-16, -8, 9, 0, Math.PI * 2);
+      ctx.arc(10, -8, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#090d1a';
+      ctx.beginPath();
+      ctx.arc(-18, -8, 4.5, 0, Math.PI * 2);
+      ctx.arc(8, -8, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
 
-    walls.forEach(w => {
-      ctx.fillStyle = '#475569';
+    balls.forEach(b => {
+      const g = ctx.createRadialGradient(-b.r * 0.3, -b.r * 0.3, 2, b.x, b.y, b.r);
+      g.addColorStop(0, '#fda4af');
+      g.addColorStop(1, '#dc2626');
+      ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.roundRect(w.x, w.y, w.w, w.h, 12);
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#94a3b8';
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
       ctx.stroke();
     });
 
-    qBlocks.forEach(qb => {
-      ctx.fillStyle = qb.used ? '#64748b' : '#f59e0b';
-      ctx.beginPath();
-      ctx.roundRect(qb.x - qb.r, qb.y - qb.r, qb.r * 2, qb.r * 2, 10);
-      ctx.fill();
-      ctx.strokeStyle = qb.used ? '#94a3b8' : '#fef08a';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-
-      ctx.fillStyle = '#fff';
-      ctx.font = '900 20px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(qb.used ? '✓' : '?', qb.x, qb.y + 7);
-    });
-
-    items.forEach(it => {
-      if (it.kind === 'coin') {
+    pickups.forEach(p => {
+      if (p.kind === 'coin') {
         ctx.fillStyle = '#facc15';
         ctx.beginPath();
-        ctx.ellipse(it.x, it.y, 10, 14, 0, 0, Math.PI * 2);
+        ctx.ellipse(p.x, p.y, 10, 14, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = '#fef9c3';
         ctx.lineWidth = 2;
         ctx.stroke();
       } else {
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath();
-        ctx.arc(it.x, it.y - 3, 14, Math.PI, 0);
-        ctx.fill();
-        ctx.fillStyle = '#fff';
-        ctx.beginPath();
-        ctx.arc(it.x - 5, it.y - 8, 3.5, 0, Math.PI * 2);
-        ctx.arc(it.x + 5, it.y - 8, 3.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fde68a';
-        ctx.fillRect(it.x - 7, it.y - 3, 14, 10);
+        ctx.fillStyle = '#fb7185';
+        ctx.font = '900 22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('❤️', p.x, p.y + 8);
       }
     });
 
-    enemies.forEach(en => {
-      ctx.fillStyle = en.color;
+    shots.forEach(s => {
+      ctx.fillStyle = '#f97316';
       ctx.beginPath();
-      ctx.arc(en.x, en.y, en.r, 0, Math.PI * 2);
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-
-      ctx.fillStyle = '#fff';
+      ctx.fillStyle = '#fde047';
       ctx.beginPath();
-      ctx.arc(en.x - en.r * 0.3, en.y - 4, en.r * 0.22, 0, Math.PI * 2);
-      ctx.arc(en.x + en.r * 0.3, en.y - 4, en.r * 0.22, 0, Math.PI * 2);
-      ctx.fill();
-
-      const bw = en.r * 2.2;
-      ctx.fillStyle = 'rgba(0,0,0,0.65)';
-      ctx.fillRect(en.x - bw / 2, en.y - en.r - 14, bw, 6);
-      ctx.fillStyle = '#ef4444';
-      ctx.fillRect(en.x - bw / 2, en.y - en.r - 14, bw * Math.max(0, en.hp / en.maxHp), 6);
-    });
-
-    if (rightStick.id !== null && Math.hypot(rightStick.dx, rightStick.dy) > 0.15) {
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
-      ctx.lineWidth = 6;
-      ctx.setLineDash([10, 8]);
-      ctx.beginPath();
-      ctx.moveTo(player.x, player.y);
-      ctx.lineTo(player.x + Math.cos(player.angle) * 340, player.y + Math.sin(player.angle) * 340);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    drawMario(player.x, player.y, player.angle, player.inBush);
-
-    const hpW = 54;
-    ctx.fillStyle = 'rgba(0,0,0,0.65)';
-    ctx.fillRect(player.x - hpW / 2, player.y - 42, hpW, 7);
-    ctx.fillStyle = '#22c55e';
-    ctx.fillRect(player.x - hpW / 2, player.y - 42, hpW * Math.max(0, player.hp / player.maxHp), 7);
-
-    for (let a = 0; a < player.maxAmmo; a++) {
-      ctx.fillStyle = a < player.ammo ? '#f97316' : 'rgba(255,255,255,0.25)';
-      ctx.fillRect(player.x - hpW / 2 + a * 19, player.y - 33, 16, 4);
-    }
-
-    bushes.forEach(b => {
-      ctx.fillStyle = 'rgba(22, 163, 74, 0.72)';
-      ctx.beginPath();
-      ctx.roundRect(b.x, b.y, b.w, b.h, 22);
-      ctx.fill();
-      ctx.strokeStyle = '#4ade80';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    });
-
-    bullets.forEach(b => {
-      ctx.fillStyle = b.color;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.arc(s.x, s.y, s.r * 0.5, 0, Math.PI * 2);
       ctx.fill();
     });
 
-    particles.forEach(p => {
-      ctx.globalAlpha = Math.max(0, p.life * 1.5);
-      ctx.fillStyle = p.color;
+    particles.forEach(pt => {
+      ctx.globalAlpha = Math.max(0, pt.life * 1.6);
+      ctx.fillStyle = pt.color;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
       ctx.fill();
     });
     ctx.globalAlpha = 1;
 
-    ctx.restore();
-
-    drawStick(leftStick, 'rgba(56, 189, 248, 0.35)', '#38bdf8');
-    drawStick(rightStick, 'rgba(249, 115, 22, 0.35)', '#f97316');
-  }
-
-  function drawStick(st, baseColor, knobColor) {
-    if (st.id === null) return;
-    ctx.strokeStyle = baseColor;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(st.sx, st.sy, 52, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.fillStyle = knobColor;
-    ctx.beginPath();
-    ctx.arc(st.sx + st.dx * 52, st.sy + st.dy * 52, 22, 0, Math.PI * 2);
-    ctx.fill();
+    drawMario(mario.x, mario.y, mario.runCycle, mario.invuln);
   }
 
   function loop(ts) {
@@ -1014,16 +1028,16 @@
     unlockAudio();
     ovTitle.innerHTML = initialTitleHTML;
     coins = 0;
-    player.power = 1;
-    player.maxHp = 120;
-    player.hp = 120;
-    player.ult = 0;
-    buildStage(1);
+    const levelToStart = selectedLevel <= maxUnlocked ? selectedLevel : 1;
+    setupLevel(levelToStart);
     overlay.classList.add('hidden');
     running = true;
     lastTime = performance.now();
   });
 
+  refreshLevelCards();
+  setupLevel(1);
+  draw();
   requestAnimationFrame(loop);
 })();
 </script>
