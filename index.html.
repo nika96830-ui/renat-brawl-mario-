@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>RENAT: BRAWL MARIO</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #070913;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #fff;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+    #hud {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 12px) + 8px);
+      left: calc(env(safe-area-inset-left, 12px) + 12px);
+      right: calc(env(safe-area-inset-right, 12px) + 12px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+      gap: 8px;
+    }
+    .pill {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    #ultBtn {
+      position: fixed;
+      right: calc(env(safe-area-inset-right, 16px) + 22px);
+      bottom: calc(env(safe-area-inset-bottom, 16px) + 135px);
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.35);
+      background: rgba(30, 41, 59, 0.75);
+      color: #94a3b8;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+      transition: transform 0.12s, box-shadow 0.2s;
+    }
+    #ultBtn.ready {
+      background: radial-gradient(circle at 30% 30%, #fde047, #f59e0b);
+      color: #1e1b4b;
+      border-color: #fff;
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.85);
+      animation: pulseUlt 1s infinite alternate;
+    }
+    #ultBtn:active {
+      transform: scale(0.92);
+    }
+    @keyframes pulseUlt {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 9, 19, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 30;
+    }
+    #overlay.hidden {
+      display: none;
+    }
+    h1 {
+      font-size: 32px;
+      font-weight: 900;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.85), 0 0 18px rgba(250, 204, 21, 0.35);
+    }
+    .c-red { color: #ef4444; }
+    .c-blue { color: #38bdf8; }
+    .c-yellow { color: #facc15; }
+    .c-green { color: #4ade80; }
+    .c-orange { color: #fb923c; }
+    .c-purple { color: #c084fc; }
+    p.desc {
+      max-width: 340px;
+      font-size: 15px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      margin-bottom: 22px;
+    }
+    .btn-start {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      border: none;
+      border-radius: 18px;
+      padding: 16px 36px;
+      font-size: 18px;
+      font-weight: 900;
+      box-shadow: 0 8px 25px rgba(34, 197, 94, 0.45);
+      cursor: pointer;
+    }
+    .btn-start:active {
+      transform: scale(0.96);
+    }
+    .controls-hint {
+      margin-top: 18px;
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+<div id="hud">
+  <div class="pill" id="arenaPill">🏟️ Арена 1/3</div>
+  <div class="pill" id="powerPill">⚡ Сила: 1</div>
+  <div class="pill" id="enemiesPill">👾 Враги: 0</div>
+</div>
+
+<button id="ultBtn" type="button">
+  <span style="font-size:20px;">🔥</span>
+  <span id="ultText">0%</span>
+</button>
+
+<div id="overlay">
+  <h1 id="ovTitle">
+    <span class="c-yellow">R</span><span class="c-green">E</span><span class="c-blue">N</span><span class="c-red">A</span><span class="c-orange">T</span><span style="color:#fff;">: </span>
+    <span class="c-purple">B</span><span class="c-red">R</span><span class="c-yellow">A</span><span class="c-blue">W</span><span class="c-green">L</span>
+    <br>
+    <span class="c-red">M</span><span class="c-green">A</span><span class="c-yellow">R</span><span class="c-blue">I</span><span class="c-green">O</span>
+  </h1>
+  <p class="desc" id="ovDesc">Космо-арена для Рената! Ломай фиолетовые ящики, собирай кристаллы силы, прячься в кустах и победи Мега-Босса на 3-й арене!</p>
+  <button class="btn-start" id="startBtn" type="button">В БОЙ! 🚀</button>
+  <div class="controls-hint">
+    👈 Левая сторона экрана — бег<br>
+    👉 Правая сторона — прицел (или быстрый тап = автоатака)
+  </div>
+</div>
+
+<canvas id="game"></canvas>
+
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const overlay = document.getElementById('overlay');
+  const ovTitle = document.getElementById('ovTitle');
+  const ovDesc = document.getElementById('ovDesc');
+  const startBtn = document.getElementById('startBtn');
+  const ultBtn = document.getElementById('ultBtn');
+  const ultText = document.getElementById('ultText');
+  const arenaPill = document.getElementById('arenaPill');
+  const powerPill = document.getElementById('powerPill');
+  const enemiesPill = document.getElementById('enemiesPill');
+
+  const initialTitleHTML = ovTitle.innerHTML;
+
+  let W = 0, H = 0, DPR = 1;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let audioCtx = null;
+  function unlockAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+  function playTone(freq, endFreq, dur, type = 'sine', vol = 0.12) {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  }
+
+  const ARENA_W = 1200;
+  const ARENA_H = 1200;
+  let arena = 1;
+  let running = false;
+  let lastTime = 0;
+
+  const player = {
+    x: 600, y: 950, r: 22,
+    hp: 100, maxHp: 100,
+    power: 1,
+    speed: 250,
+    angle: -Math.PI / 2,
+    ammo: 3, maxAmmo: 3, reloadTimer: 0,
+    ult: 0,
+    invuln: 0,
+    inBush: false
+  };
+
+  let walls = [];
+  let bushes = [];
+  let crates = [];
+  let cubes = [];
+  let enemies = [];
+  let bullets = [];
+  let particles = [];
+  let portal = null;
+
+  const leftStick = { id: null, sx: 0, sy: 0, cx: 0, cy: 0, dx: 0, dy: 0 };
+  const rightStick = { id: null, sx: 0, sy: 0, cx: 0, cy: 0, dx: 0, dy: 0, startTime: 0 };
+
+  function spawnParticles(x, y, color, count = 10) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 60 + Math.random() * 180;
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        r: 3 + Math.random() * 4,
+        color,
+        life: 0.45 + Math.random() * 0.25
+      });
+    }
+  }
+
+  function buildArena(num) {
+    arena = num;
+    walls = [];
+    bushes = [];
+    crates = [];
+    cubes = [];
+    enemies = [];
+    bullets = [];
+    portal = null;
+
+    player.x = ARENA_W / 2;
+    player.y = ARENA_H - 180;
+    player.hp = player.maxHp;
+    player.ammo = player.maxAmmo;
+    player.invuln = 1.2;
+
+    const wallLayout = num === 1 ? [
+      { x: 300, y: 420, w: 160, h: 45 },
+      { x: 740, y: 420, w: 160, h: 45 },
+      { x: 520, y: 650, w: 160, h: 45 }
+    ] : num === 2 ? [
+      { x: 240, y: 340, w: 45, h: 220 },
+      { x: 915, y: 340, w: 45, h: 220 },
+      { x: 440, y: 520, w: 320, h: 45 },
+      { x: 320, y: 780, w: 180, h: 45 },
+      { x: 700, y: 780, w: 180, h: 45 }
+    ] : [
+      { x: 260, y: 440, w: 130, h: 45 },
+      { x: 810, y: 440, w: 130, h: 45 },
+      { x: 260, y: 760, w: 130, h: 45 },
+      { x: 810, y: 760, w: 130, h: 45 }
+    ];
+    walls = wallLayout;
+
+    bushes = [
+      { x: 140, y: 540, w: 150, h: 150 },
+      { x: 910, y: 540, w: 150, h: 150 },
+      { x: 525, y: 330, w: 150, h: 120 }
+    ];
+
+    const crateSpots = [
+      [220, 220], [980, 220], [220, 920], [980, 920], [600, 500]
+    ];
+    crateSpots.forEach(([cx, cy]) => {
+      crates.push({ x: cx, y: cy, r: 26, hp: 45, maxHp: 45 });
+    });
+
+    if (num === 1) {
+      enemies.push(makeEnemy('bug', 320, 240));
+      enemies.push(makeEnemy('bug', 880, 240));
+      enemies.push(makeEnemy('bug', 600, 200));
+    } else if (num === 2) {
+      enemies.push(makeEnemy('bug', 250, 220));
+      enemies.push(makeEnemy('bug', 950, 220));
+      enemies.push(makeEnemy('turret', 420, 320));
+      enemies.push(makeEnemy('turret', 780, 320));
+    } else {
+      enemies.push(makeEnemy('boss', 600, 260));
+      enemies.push(makeEnemy('bug', 260, 260));
+      enemies.push(makeEnemy('bug', 940, 260));
+    }
+    updateHud();
+  }
+
+  function makeEnemy(type, x, y) {
+    if (type === 'bug') {
+      return { type, x, y, r: 22, hp: 70, maxHp: 70, speed: 145, cd: 1.2, color: '#f43f5e' };
+    }
+    if (type === 'turret') {
+      return { type, x, y, r: 25, hp: 100, maxHp: 100, speed: 70, cd: 1.5, color: '#a855f7' };
+    }
+    return { type: 'boss', x, y, r: 48, hp: 420, maxHp: 420, speed: 95, cd: 1.4, phase: 0, color: '#ef4444' };
+  }
+
+  function updateHud() {
+    arenaPill.textContent = `🏟️ Арена ${arena}/3`;
+    powerPill.textContent = `⚡ Сила: ${player.power}`;
+    enemiesPill.textContent = `👾 Враги: ${enemies.length}`;
+    ultText.textContent = `${Math.min(100, Math.floor(player.ult))}%`;
+    if (player.ult >= 100) {
+      ultBtn.classList.add('ready');
+      ultText.textContent = 'УЛЬТА';
+    } else {
+      ultBtn.classList.remove('ready');
+    }
+  }
+
+  function fireBullet(angle, isUlt = false) {
+    if (!isUlt) {
+      if (player.ammo < 1) return;
+      player.ammo -= 1;
+      player.angle = angle;
+      const dmg = 24 + (player.power - 1) * 7;
+      bullets.push({
+        fromPlayer: true,
+        x: player.x + Math.cos(angle) * 26,
+        y: player.y + Math.sin(angle) * 26,
+        vx: Math.cos(angle) * 620,
+        vy: Math.sin(angle) * 620,
+        r: 9,
+        dmg,
+        life: 0.75,
+        color: '#38bdf8'
+      });
+      playTone(540, 220, 0.11, 'triangle', 0.12);
+    } else {
+      player.ult = 0;
+      updateHud();
+      const dmg = 34 + (player.power - 1) * 9;
+      for (let i = -3; i <= 3; i++) {
+        const a = angle + i * 0.16;
+        bullets.push({
+          fromPlayer: true,
+          pierce: true,
+          x: player.x + Math.cos(a) * 28,
+          y: player.y + Math.sin(a) * 28,
+          vx: Math.cos(a) * 680,
+          vy: Math.sin(a) * 680,
+          r: 13,
+          dmg,
+          life: 0.9,
+          color: '#facc15'
+        });
+      }
+      playTone(220, 880, 0.35, 'sawtooth', 0.18);
+      spawnParticles(player.x, player.y, '#facc15', 22);
+    }
+  }
+
+  function autoAimAngle() {
+    let best = null;
+    let bestDist = 520;
+    enemies.forEach(e => {
+      const d = Math.hypot(e.x - player.x, e.y - player.y);
+      if (d < bestDist) { bestDist = d; best = e; }
+    });
+    if (!best) {
+      crates.forEach(c => {
+        const d = Math.hypot(c.x - player.x, c.y - player.y);
+        if (d < bestDist) { bestDist = d; best = c; }
+      });
+    }
+    return best ? Math.atan2(best.y - player.y, best.x - player.x) : player.angle;
+  }
+
+  ultBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    unlockAudio();
+    if (running && player.ult >= 100) {
+      fireBullet(autoAimAngle(), true);
+    }
+  }, { passive: false });
+
+  ultBtn.addEventListener('click', () => {
+    unlockAudio();
+    if (running && player.ult >= 100) {
+      fireBullet(autoAimAngle(), true);
+    }
+  });
+
+  canvas.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    unlockAudio();
+    if (!running) return;
+    for (const t of e.changedTouches) {
+      if (t.clientX < W * 0.5 && leftStick.id === null) {
+        leftStick.id = t.identifier;
+        leftStick.sx = leftStick.cx = t.clientX;
+        leftStick.sy = leftStick.cy = t.clientY;
+        leftStick.dx = leftStick.dy = 0;
+      } else if (t.clientX >= W * 0.5 && rightStick.id === null) {
+        rightStick.id = t.identifier;
+        rightStick.sx = rightStick.cx = t.clientX;
+        rightStick.sy = rightStick.cy = t.clientY;
+        rightStick.dx = rightStick.dy = 0;
+        rightStick.startTime = performance.now();
+      }
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    const maxR = 52;
+    for (const t of e.changedTouches) {
+      if (t.identifier === leftStick.id) {
+        leftStick.cx = t.clientX;
+        leftStick.cy = t.clientY;
+        const vx = t.clientX - leftStick.sx;
+        const vy = t.clientY - leftStick.sy;
+        const dist = Math.hypot(vx, vy);
+        const clamped = Math.min(dist, maxR);
+        const ang = Math.atan2(vy, vx);
+        leftStick.dx = dist > 6 ? (Math.cos(ang) * clamped) / maxR : 0;
+        leftStick.dy = dist > 6 ? (Math.sin(ang) * clamped) / maxR : 0;
+      } else if (t.identifier === rightStick.id) {
+        rightStick.cx = t.clientX;
+        rightStick.cy = t.clientY;
+        const vx = t.clientX - rightStick.sx;
+        const vy = t.clientY - rightStick.sy;
+        const dist = Math.hypot(vx, vy);
+        const clamped = Math.min(dist, maxR);
+        const ang = Math.atan2(vy, vx);
+        rightStick.dx = dist > 10 ? (Math.cos(ang) * clamped) / maxR : 0;
+        rightStick.dy = dist > 10 ? (Math.sin(ang) * clamped) / maxR : 0;
+        if (dist > 10) player.angle = ang;
+      }
+    }
+  }, { passive: false });
+
+  function endTouch(e) {
+    for (const t of e.changedTouches) {
+      if (t.identifier === leftStick.id) {
+        leftStick.id = null;
+        leftStick.dx = leftStick.dy = 0;
+      } else if (t.identifier === rightStick.id) {
+        const elapsed = performance.now() - rightStick.startTime;
+        const dragDist = Math.hypot(rightStick.cx - rightStick.sx, rightStick.cy - rightStick.sy);
+        if (running) {
+          if (dragDist < 14 && elapsed < 260) {
+            fireBullet(autoAimAngle(), false);
+          } else if (dragDist >= 14) {
+            fireBullet(Math.atan2(rightStick.cy - rightStick.sy, rightStick.cx - rightStick.sx), false);
+          }
+        }
+        rightStick.id = null;
+        rightStick.dx = rightStick.dy = 0;
+      }
+    }
+  }
+  canvas.addEventListener('touchend', endTouch);
+  canvas.addEventListener('touchcancel', endTouch);
+
+  function resolveWallCollision(obj) {
+    obj.x = Math.max(obj.r + 20, Math.min(ARENA_W - obj.r - 20, obj.x));
+    obj.y = Math.max(obj.r + 20, Math.min(ARENA_H - obj.r - 20, obj.y));
+    for (const w of walls) {
+      const closestX = Math.max(w.x, Math.min(obj.x, w.x + w.w));
+      const closestY = Math.max(w.y, Math.min(obj.y, w.y + w.h));
+      const dx = obj.x - closestX;
+      const dy = obj.y - closestY;
+      const dist = Math.hypot(dx, dy);
+      if (dist < obj.r) {
+        if (dist === 0) {
+          obj.y -= obj.r;
+        } else {
+          const push = obj.r - dist;
+          obj.x += (dx / dist) * push;
+          obj.y += (dy / dist) * push;
+        }
+      }
+    }
+  }
+
+  function bulletHitsWall(b) {
+    if (b.x < 15 || b.x > ARENA_W - 15 || b.y < 15 || b.y > ARENA_H - 15) return true;
+    for (const w of walls) {
+      if (b.x + b.r > w.x && b.x - b.r < w.x + w.w && b.y + b.r > w.y && b.y - b.r < w.y + w.h) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function update(dt) {
+    if (!running) return;
+
+    if (player.ammo < player.maxAmmo) {
+      player.reloadTimer += dt;
+      if (player.reloadTimer >= 0.72) {
+        player.reloadTimer = 0;
+        player.ammo++;
+      }
+    }
+    if (player.invuln > 0) player.invuln -= dt;
+
+    player.x += leftStick.dx * player.speed * dt;
+    player.y += leftStick.dy * player.speed * dt;
+    if (Math.hypot(leftStick.dx, leftStick.dy) > 0.15 && rightStick.id === null) {
+      player.angle = Math.atan2(leftStick.dy, leftStick.dx);
+    }
+    resolveWallCollision(player);
+
+    player.inBush = bushes.some(b =>
+      player.x > b.x && player.x < b.x + b.w && player.y > b.y && player.y < b.y + b.h
+    );
+
+    for (let i = cubes.length - 1; i >= 0; i--) {
+      const c = cubes[i];
+      if (Math.hypot(player.x - c.x, player.y - c.y) < player.r + 18) {
+        player.power += 1;
+        player.maxHp += 15;
+        player.hp = Math.min(player.maxHp, player.hp + 30);
+        spawnParticles(c.x, c.y, '#4ade80', 12);
+        playTone(580, 960, 0.16, 'sine', 0.14);
+        cubes.splice(i, 1);
+        updateHud();
+      }
+    }
+
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      const b = bullets[i];
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.life -= dt;
+
+      if (b.life <= 0 || bulletHitsWall(b)) {
+        spawnParticles(b.x, b.y, b.color, 5);
+        bullets.splice(i, 1);
+        continue;
+      }
+
+      if (b.fromPlayer) {
+        let hit = false;
+        for (let j = crates.length - 1; j >= 0; j--) {
+          const cr = crates[j];
+          if (Math.hypot(b.x - cr.x, b.y - cr.y) < b.r + cr.r) {
+            cr.hp -= b.dmg;
+            hit = true;
+            spawnParticles(b.x, b.y, '#c084fc', 6);
+            if (cr.hp <= 0) {
+              cubes.push({ x: cr.x, y: cr.y });
+              spawnParticles(cr.x, cr.y, '#a855f7', 16);
+              playTone(260, 120, 0.18, 'square', 0.12);
+              crates.splice(j, 1);
+            }
+            break;
+          }
+        }
+        if (!hit || b.pierce) {
+          for (let j = enemies.length - 1; j >= 0; j--) {
+            const en = enemies[j];
+            if (Math.hypot(b.x - en.x, b.y - en.y) < b.r + en.r) {
+              en.hp -= b.dmg;
+              hit = true;
+              player.ult = Math.min(100, player.ult + 25);
+              updateHud();
+              spawnParticles(b.x, b.y, '#facc15', 8);
+              playTone(320, 180, 0.08, 'triangle', 0.1);
+              if (en.hp <= 0) {
+                cubes.push({ x: en.x, y: en.y });
+                spawnParticles(en.x, en.y, en.color, 20);
+                playTone(200, 70, 0.25, 'sawtooth', 0.15);
+                enemies.splice(j, 1);
+                updateHud();
+              }
+              break;
+            }
+          }
+        }
+        if (hit && !b.pierce) {
+          bullets.splice(i, 1);
+        }
+      } else {
+        if (Math.hypot(b.x - player.x, b.y - player.y) < b.r + player.r) {
+          bullets.splice(i, 1);
+          damagePlayer(b.dmg);
+        }
+      }
+    }
+
+    enemies.forEach(en => {
+      const dist = Math.hypot(player.x - en.x, player.y - en.y);
+      const ang = Math.atan2(player.y - en.y, player.x - en.x);
+      const seesPlayer = !player.inBush || dist < 130;
+
+      if (seesPlayer) {
+        const stopDist = en.type === 'bug' ? 95 : 240;
+        if (dist > stopDist) {
+          en.x += Math.cos(ang) * en.speed * dt;
+          en.y += Math.sin(ang) * en.speed * dt;
+          resolveWallCollision(en);
+        }
+        en.cd -= dt;
+        if (en.cd <= 0) {
+          if (en.type === 'bug') {
+            en.cd = 1.45;
+            bullets.push({
+              fromPlayer: false, x: en.x, y: en.y,
+              vx: Math.cos(ang) * 360, vy: Math.sin(ang) * 360,
+              r: 8, dmg: 14, life: 1.4, color: '#fb7185'
+            });
+          } else if (en.type === 'turret') {
+            en.cd = 1.7;
+            [-0.18, 0.18].forEach(off => {
+              bullets.push({
+                fromPlayer: false, x: en.x, y: en.y,
+                vx: Math.cos(ang + off) * 380, vy: Math.sin(ang + off) * 380,
+                r: 8, dmg: 14, life: 1.5, color: '#c084fc'
+              });
+            });
+          } else if (en.type === 'boss') {
+            en.cd = 1.35;
+            en.phase = (en.phase + 1) % 2;
+            if (en.phase === 0) {
+              for (let k = -2; k <= 2; k++) {
+                const a = ang + k * 0.22;
+                bullets.push({
+                  fromPlayer: false, x: en.x, y: en.y,
+                  vx: Math.cos(a) * 370, vy: Math.sin(a) * 370,
+                  r: 10, dmg: 16, life: 1.8, color: '#f97316'
+                });
+              }
+            } else {
+              for (let k = 0; k < 8; k++) {
+                const a = (Math.PI * 2 * k) / 8;
+                bullets.push({
+                  fromPlayer: false, x: en.x, y: en.y,
+                  vx: Math.cos(a) * 310, vy: Math.sin(a) * 310,
+                  r: 9, dmg: 15, life: 1.8, color: '#ef4444'
+                });
+              }
+            }
+          }
+        }
+      }
+    });
+
+    if (enemies.length === 0 && !portal) {
+      if (arena < 3) {
+        portal = { x: ARENA_W / 2, y: 240, r: 44, t: 0 };
+        playTone(440, 880, 0.35, 'sine', 0.16);
+      } else {
+        running = false;
+        playTone(523, 1046, 0.5, 'triangle', 0.2);
+        ovTitle.textContent = 'ПОБЕДА, РЕНАТ! 🏆';
+        ovDesc.textContent = `Ты прошёл все 3 арены Brawl Mario и победил Мега-Босса с силой ⚡ ${player.power}!`;
+        startBtn.textContent = 'ИГРАТЬ СНОВА 🔄';
+        overlay.classList.remove('hidden');
+      }
+    }
+
+    if (portal) {
+      portal.t += dt;
+      if (Math.hypot(player.x - portal.x, player.y - portal.y) < player.r + portal.r) {
+        buildArena(arena + 1);
+      }
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+  }
+
+  function damagePlayer(dmg) {
+    if (player.invuln > 0) return;
+    player.hp -= dmg;
+    player.invuln = 0.45;
+    spawnParticles(player.x, player.y, '#ef4444', 10);
+    playTone(160, 80, 0.15, 'sawtooth', 0.14);
+    if (player.hp <= 0) {
+      running = false;
+      ovTitle.textContent = 'ПОЧТИ ПОЛУЧИЛОСЬ! 💥';
+      ovDesc.textContent = `Арена ${arena}/3. Собирай зелёные кристаллы из ящиков — они дают здоровье и урон!`;
+      startBtn.textContent = 'ПОПРОБОВАТЬ ЕЩЁ РАЗ 🔄';
+      overlay.classList.remove('hidden');
+    }
+  }
+
+  function draw() {
+    ctx.fillStyle = '#070913';
+    ctx.fillRect(0, 0, W, H);
+
+    const camX = Math.max(0, Math.min(ARENA_W - W, player.x - W / 2));
+    const camY = Math.max(0, Math.min(ARENA_H - H, player.y - H / 2));
+
+    ctx.save();
+    ctx.translate(-camX, -camY);
+
+    ctx.fillStyle = arena === 1 ? '#0f172a' : arena === 2 ? '#111827' : '#181024';
+    ctx.fillRect(0, 0, ARENA_W, ARENA_H);
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+    ctx.lineWidth = 2;
+    for (let x = 0; x <= ARENA_W; x += 80) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ARENA_H); ctx.stroke();
+    }
+    for (let y = 0; y <= ARENA_H; y += 80) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(ARENA_W, y); ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(12, 12, ARENA_W - 24, ARENA_H - 24);
+
+    if (portal) {
+      ctx.save();
+      ctx.translate(portal.x, portal.y);
+      ctx.rotate(portal.t * 2.5);
+      const grad = ctx.createRadialGradient(0, 0, 8, 0, 0, portal.r);
+      grad.addColorStop(0, '#fff');
+      grad.addColorStop(0.5, '#38bdf8');
+      grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(0, 0, portal.r + 10, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ДАЛЬШЕ 🏁', portal.x, portal.y - portal.r - 8);
+    }
+
+    walls.forEach(w => {
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.roundRect(w.x, w.y, w.w, w.h, 12);
+      ctx.fill();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+
+    crates.forEach(cr => {
+      ctx.fillStyle = '#7e22ce';
+      ctx.beginPath();
+      ctx.roundRect(cr.x - cr.r, cr.y - cr.r, cr.r * 2, cr.r * 2, 10);
+      ctx.fill();
+      ctx.strokeStyle = '#d8b4fe';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = '900 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('⚡', cr.x, cr.y + 6);
+    });
+
+    cubes.forEach(c => {
+      ctx.fillStyle = '#22c55e';
+      ctx.shadowColor = '#22c55e';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.roundRect(c.x - 12, c.y - 12, 24, 24, 6);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    });
+
+    enemies.forEach(en => {
+      ctx.fillStyle = en.color;
+      ctx.beginPath();
+      ctx.arc(en.x, en.y, en.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(en.x - en.r * 0.3, en.y - 4, en.r * 0.22, 0, Math.PI * 2);
+      ctx.arc(en.x + en.r * 0.3, en.y - 4, en.r * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+
+      const bw = en.r * 2.2;
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(en.x - bw / 2, en.y - en.r - 14, bw, 6);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(en.x - bw / 2, en.y - en.r - 14, bw * Math.max(0, en.hp / en.maxHp), 6);
+    });
+
+    if (rightStick.id !== null && Math.hypot(rightStick.dx, rightStick.dy) > 0.15) {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.lineWidth = 6;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath();
+      ctx.moveTo(player.x, player.y);
+      ctx.lineTo(player.x + Math.cos(player.angle) * 340, player.y + Math.sin(player.angle) * 340);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.save();
+    ctx.globalAlpha = player.inBush ? 0.45 : 1;
+    ctx.fillStyle = '#2563eb';
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(player.x, player.y - 4, player.r * 0.85, Math.PI, 0);
+    ctx.fill();
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(player.x, player.y);
+    ctx.lineTo(player.x + Math.cos(player.angle) * 28, player.y + Math.sin(player.angle) * 28);
+    ctx.stroke();
+    ctx.restore();
+
+    const hpW = 54;
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    ctx.fillRect(player.x - hpW / 2, player.y - 38, hpW, 7);
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(player.x - hpW / 2, player.y - 38, hpW * Math.max(0, player.hp / player.maxHp), 7);
+
+    for (let a = 0; a < player.maxAmmo; a++) {
+      ctx.fillStyle = a < player.ammo ? '#f97316' : 'rgba(255,255,255,0.2)';
+      ctx.fillRect(player.x - hpW / 2 + a * 19, player.y - 29, 16, 4);
+    }
+
+    bushes.forEach(b => {
+      ctx.fillStyle = 'rgba(22, 163, 74, 0.72)';
+      ctx.beginPath();
+      ctx.roundRect(b.x, b.y, b.w, b.h, 22);
+      ctx.fill();
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+
+    bullets.forEach(b => {
+      ctx.fillStyle = b.color;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    particles.forEach(p => {
+      ctx.globalAlpha = Math.max(0, p.life * 1.5);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+
+    drawStick(leftStick, 'rgba(56, 189, 248, 0.35)', '#38bdf8');
+    drawStick(rightStick, 'rgba(244, 63, 94, 0.35)', '#f43f5e');
+  }
+
+  function drawStick(st, baseColor, knobColor) {
+    if (st.id === null) return;
+    ctx.strokeStyle = baseColor;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(st.sx, st.sy, 52, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = knobColor;
+    ctx.beginPath();
+    ctx.arc(st.sx + st.dx * 52, st.sy + st.dy * 52, 22, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+    lastTime = ts;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  startBtn.addEventListener('click', () => {
+    unlockAudio();
+    ovTitle.innerHTML = initialTitleHTML;
+    player.power = 1;
+    player.maxHp = 100;
+    player.ult = 0;
+    buildArena(1);
+    overlay.classList.add('hidden');
+    running = true;
+    lastTime = performance.now();
+  });
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
