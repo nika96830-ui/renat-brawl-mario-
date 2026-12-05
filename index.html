@@ -161,9 +161,9 @@
 
     const LEVEL_THEMES = {
       1: { name: 'Уровень 1: Солнечная долина', sky: '#5c94fc', grass: '#2ecc71', dirt: '#8b4513', hint: 'Дойди до зелёной трубы EXIT и нажми ⬇️' },
-      2: { name: 'Уровень 2: Высокие лестницы', sky: '#4aa3df', grass: '#27ae60', dirt: '#795548', hint: 'Осторожно: больше пауков и падающих бомб!' },
+      2: { name: 'Уровень 2: Высокие лестницы', sky: '#4aa3df', grass: '#27ae60', dirt: '#795548', hint: 'Осторожно: больше пауков и лестниц!' },
       3: { name: 'Уровень 3: Закатный каньон', sky: '#e67e22', grass: '#d35400', dirt: '#5d4037', hint: 'Красные трубы опасны — перепрыгивай их!' },
-      4: { name: 'Уровень 4: Огненный перевал', sky: '#c0392b', grass: '#f39c12', dirt: '#4e342e', hint: 'Быстрые враги и плотный камнепад сверху!' },
+      4: { name: 'Уровень 4: Огненный перевал', sky: '#c0392b', grass: '#f39c12', dirt: '#4e342e', hint: 'Быстрые враги и новые препятствия!' },
       5: { name: 'Уровень 5: Ночные лифты и слизни', sky: '#1a1a2e', grass: '#16a085', dirt: '#2c3e50', hint: 'Новое: летающие платформы-лифты и прыгающие слизни!' },
       6: { name: 'Уровень 6: Замок Босса и Супер-Звезда', sky: '#120824', grass: '#8e44ad', dirt: '#1f1f2e', hint: 'Новое: Супер-Звезда и Большой Босс перед выходом!' }
     };
@@ -174,6 +174,7 @@
     let state = 'playing'; // playing | transition | gameover | win
     let cameraX = 0;
     let levelEndX = 2600;
+    let hazardCooldown = 140;
 
     // Параметры перехода между уровнями
     let transitionTimer = 0;
@@ -439,7 +440,6 @@
         if (this.x < this.minX || this.x + this.w > this.maxX) {
           this.vx *= -1;
         }
-        // Прыгающие слизни (уровни 5-6) и Босс (уровень 6)
         if (this.kind === 'slime' || this.kind === 'boss') {
           this.jumpCooldown--;
           if (this.jumpCooldown <= 0 && this.y + this.h >= floorY - 2) {
@@ -485,7 +485,6 @@
         } else if (this.kind === 'boss') {
           ctx.fillStyle = '#2e7d32';
           ctx.fillRect(sx + 6, this.y + 10, this.w - 12, this.h - 10);
-          // Шипы на панцире
           ctx.fillStyle = '#fff';
           for (let s = 12; s < this.w - 12; s += 14) {
             ctx.beginPath();
@@ -497,7 +496,6 @@
           ctx.fillStyle = '#ff1744';
           ctx.fillRect(sx + 14, this.y + 22, 10, 8);
           ctx.fillRect(sx + 42, this.y + 22, 10, 8);
-          // Полоска HP Босса
           ctx.fillStyle = '#000';
           ctx.fillRect(sx, this.y - 14, this.w, 7);
           ctx.fillStyle = '#ff1744';
@@ -536,13 +534,14 @@
     class FallingItem {
       constructor(x) {
         this.x = x;
-        this.y = -20;
-        this.vy = 2.2 + level * 0.2;
-        this.r = 13;
+        this.y = -16;
+        this.vy = 1.15;
+        this.r = 9;
       }
       update() {
         const nearGroundFactor = Math.max(0, this.y / canvas.height);
-        this.vy += 0.16 + nearGroundFactor * (0.42 + level * 0.05);
+        this.vy += 0.04 + nearGroundFactor * 0.09;
+        this.vy = Math.min(this.vy, 4.2);
         this.y += this.vy;
       }
       draw() {
@@ -553,7 +552,7 @@
         ctx.fill();
         ctx.fillStyle = '#e74c3c';
         ctx.beginPath();
-        ctx.arc(sx, this.y - 4, 4, 0, Math.PI * 2);
+        ctx.arc(sx, this.y - 3, 2.5, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -571,6 +570,7 @@
     function setupLevel(lvl) {
       player.reset();
       cameraX = 0;
+      hazardCooldown = 160;
       blocks = [];
       movingPlatforms = [];
       ladders = [];
@@ -602,7 +602,6 @@
       pipes.push(new Pipe(900, 75, false, false));
       pipes.push(new Pipe(1160, 90, true, false));
 
-      // На уровнях 3+ добавляем дополнительную красную трубу
       if (lvl >= 3) {
         pipes.push(new Pipe(1310, 68, false, false));
       }
@@ -734,7 +733,6 @@
     }
 
     function update() {
-      // Анимация красивого перехода между уровнями
       if (state === 'transition') {
         transitionTimer++;
         if (transitionPhase === 'sink') {
@@ -850,7 +848,7 @@
         }
       }
 
-      // Трубы сверху: красная опасна, зелёная безопасна, финишная зелёная по ↓ запускает переход
+      // Трубы сверху
       for (const p of pipes) {
         if (
           player.x + player.w > p.x + 4 &&
@@ -882,7 +880,7 @@
         }
       }
 
-      // Бонусы (грибы и супер-звезда)
+      // Бонусы
       for (let i = powerups.length - 1; i >= 0; i--) {
         const pu = powerups[i];
         pu.update(floorY);
@@ -941,10 +939,12 @@
         }
       }
 
-      // Падающие сверху объекты
-      const spawnRate = 0.012 + level * 0.004;
-      if (Math.random() < spawnRate) {
-        fallingItems.push(new FallingItem(cameraX + 100 + Math.random() * Math.max(120, canvas.width - 140)));
+      // Редкие и медленные падающие шары (не больше 2 одновременно)
+      hazardCooldown--;
+      if (hazardCooldown <= 0 && fallingItems.length < 2) {
+        const spawnX = cameraX + 160 + Math.random() * Math.max(120, canvas.width - 200);
+        fallingItems.push(new FallingItem(spawnX));
+        hazardCooldown = 260 + Math.floor(Math.random() * 120);
       }
       for (let i = fallingItems.length - 1; i >= 0; i--) {
         const item = fallingItems[i];
@@ -955,7 +955,7 @@
         }
         const cx = player.x + player.w / 2;
         const cy = player.y + player.h / 2;
-        if (Math.hypot(item.x - cx, item.y - cy) < item.r + player.w / 2) {
+        if (Math.hypot(item.x - cx, item.y - cy) < item.r + player.w / 2 - 4) {
           fallingItems.splice(i, 1);
           hurtPlayer();
         }
@@ -1012,11 +1012,10 @@
       fireballs.forEach((f) => f.draw());
       fallingItems.forEach((item) => item.draw());
 
-      // Рисуем Марио перед трубами при погружении в трубу
       player.draw();
       pipes.forEach((p) => p.draw());
 
-      // Красивая шторка перехода между уровнями
+      // Шторка перехода между уровнями
       if (state === 'transition' && transitionPhase === 'curtain') {
         const alpha = transitionTimer < 35
           ? transitionTimer / 35
