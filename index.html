@@ -2,364 +2,202 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Renat Super Mario World</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>RENAT BRAWL MARIO — 6 LEVELS</title>
   <style>
-    body { margin: 0; padding: 0; overflow: hidden; background: #000; font-family: sans-serif; user-select: none; }
+    * { box-sizing: border-box; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #5c94fc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
     canvas { display: block; width: 100vw; height: 100vh; }
-    #ui { position: absolute; top: 10px; left: 10px; color: #fff; font-size: 20px; font-weight: bold; text-shadow: 2px 2px #000; pointer-events: none; }
-    .btn { position: absolute; bottom: 20px; width: 80px; height: 80px; border-radius: 50%; border: none; background: rgba(255,255,255,0.3); color: #fff; font-size: 24px; font-weight: bold; display: flex; align-items: center; justify-content: center; outline: none; box-shadow: 0 4px 6px rgba(0,0,0,0.3); z-index: 10; }
-    .btn:active { background: rgba(255,255,255,0.6); }
-    #btnLeft { left: 20px; bottom: 110px; }
-    #btnRight { left: 120px; bottom: 110px; }
-    #btnUp { left: 70px; bottom: 200px; }
-    #btnDown { left: 70px; bottom: 20px; }
-    #btnJump { right: 120px; bottom: 110px; }
-    #btnFire { right: 20px; bottom: 110px; background: rgba(255,69,0,0.5); }
+    #ui {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      text-shadow: 2px 2px 0 #000;
+      pointer-events: none;
+      z-index: 20;
+    }
+    #levelBadge {
+      position: fixed;
+      top: max(42px, calc(env(safe-area-inset-top) + 26px));
+      left: 50%;
+      transform: translateX(-50%);
+      color: #ffe066;
+      font-size: 13px;
+      font-weight: 700;
+      text-shadow: 1px 1px 0 #000;
+      pointer-events: none;
+      z-index: 20;
+      white-space: nowrap;
+    }
+    .dpad {
+      position: fixed;
+      left: 14px;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      width: 168px;
+      height: 168px;
+      z-index: 25;
+    }
+    .actions {
+      position: fixed;
+      right: 14px;
+      bottom: max(28px, env(safe-area-inset-bottom));
+      display: flex;
+      gap: 12px;
+      z-index: 25;
+    }
+    .btn {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.75);
+      background: rgba(255,255,255,0.28);
+      color: #fff;
+      font-size: 21px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+    }
+    .btn:active, .btn.active { background: rgba(255,255,255,0.68); transform: scale(0.95); }
+    #btnUp { top: 0; left: 57px; }
+    #btnDown { bottom: 0; left: 57px; }
+    #btnLeft { top: 57px; left: 0; }
+    #btnRight { top: 57px; right: 0; }
+    .action-btn {
+      position: relative;
+      width: 70px;
+      height: 70px;
+      font-size: 15px;
+    }
+    #btnJump { background: rgba(46, 204, 113, 0.6); }
+    #btnFire { background: rgba(231, 76, 60, 0.68); }
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      text-align: center;
+      padding: 24px;
+      z-index: 40;
+    }
+    #overlay h1 { margin: 0 0 10px; font-size: 34px; color: #ffd700; text-shadow: 3px 3px 0 #b71c1c; }
+    #overlay p { margin: 0 0 22px; font-size: 17px; max-width: 340px; line-height: 1.4; }
+    #restartBtn {
+      padding: 14px 30px;
+      border: none;
+      border-radius: 14px;
+      background: #2ecc71;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      box-shadow: 0 4px 0 #1e8449;
+    }
   </style>
 </head>
 <body>
-  <div id="ui">Уровень: <span id="lvlDisplay">1</span> | Монеты: <span id="coinsDisplay">0</span> | Жизни: <span id="hpDisplay">3</span></div>
-  <button id="btnLeft" class="btn">⬅️</button>
-  <button id="btnRight" class="btn">➡️</button>
-  <button id="btnUp" class="btn">⬆️</button>
-  <button id="btnDown" class="btn">⬇️</button>
-  <button id="btnJump" class="btn">Jump</button>
-  <button id="btnFire" class="btn">Fire</button>
+  <div id="ui">
+    <span>Уровень: <span id="lvlVal">1</span>/6</span>
+    <span>Монеты: <span id="coinsVal">0</span></span>
+    <span>Жизни: <span id="hpVal">3</span></span>
+  </div>
+  <div id="levelBadge">Уровень 1: Солнечная долина</div>
+
+  <div class="dpad">
+    <button id="btnUp" class="btn" aria-label="Вверх">⬆️</button>
+    <button id="btnDown" class="btn" aria-label="Вниз">⬇️</button>
+    <button id="btnLeft" class="btn" aria-label="Влево">⬅️</button>
+    <button id="btnRight" class="btn" aria-label="Вправо">➡️</button>
+  </div>
+
+  <div class="actions">
+    <button id="btnJump" class="btn action-btn">JUMP</button>
+    <button id="btnFire" class="btn action-btn">FIRE</button>
+  </div>
+
+  <div id="overlay">
+    <h1 id="overlayTitle">GAME OVER</h1>
+    <p id="overlayText">Попробуй ещё раз!</p>
+    <button id="restartBtn">Играть снова</button>
+  </div>
 
   <canvas id="canvas"></canvas>
 
   <script>
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d');
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const GRAVITY = 0.65;
+    const GROUND_H = 72;
+    const MAX_LEVELS = 6;
+
+    const LEVEL_THEMES = {
+      1: { name: 'Уровень 1: Солнечная долина', sky: '#5c94fc', grass: '#2ecc71', dirt: '#8b4513', hint: 'Дойди до зелёной трубы EXIT и нажми ⬇️' },
+      2: { name: 'Уровень 2: Высокие лестницы', sky: '#4aa3df', grass: '#27ae60', dirt: '#795548', hint: 'Осторожно: больше пауков и падающих бомб!' },
+      3: { name: 'Уровень 3: Закатный каньон', sky: '#e67e22', grass: '#d35400', dirt: '#5d4037', hint: 'Красные трубы опасны — перепрыгивай их!' },
+      4: { name: 'Уровень 4: Огненный перевал', sky: '#c0392b', grass: '#f39c12', dirt: '#4e342e', hint: 'Быстрые враги и плотный камнепад сверху!' },
+      5: { name: 'Уровень 5: Ночные лифты и слизни', sky: '#1a1a2e', grass: '#16a085', dirt: '#2c3e50', hint: 'Новое: летающие платформы-лифты и прыгающие слизни!' },
+      6: { name: 'Уровень 6: Замок Босса и Супер-Звезда', sky: '#120824', grass: '#8e44ad', dirt: '#1f1f2e', hint: 'Новое: Супер-Звезда и Большой Босс перед выходом!' }
+    };
 
     let level = 1;
     let coins = 0;
     let hp = 3;
-    let gameOver = false;
+    let state = 'playing'; // playing | transition | gameover | win
+    let cameraX = 0;
+    let levelEndX = 2600;
 
-    const gravity = 0.6;
-    const scrollSpeed = 2;
+    // Параметры перехода между уровнями
+    let transitionTimer = 0;
+    let transitionPhase = 'sink'; // sink | curtain | reveal
+    let nextLevelTarget = 2;
+
+    const input = { left: false, right: false, up: false, down: false };
 
     class Player {
       constructor() {
-        this.x = 100;
-        this.y = 300;
-        this.width = 40;
-        this.height = 60;
+        this.reset();
+      }
+      reset() {
+        this.x = 80;
+        this.y = canvas.height - GROUND_H - 54;
+        this.w = 36;
+        this.h = 54;
         this.vx = 0;
         this.vy = 0;
-        this.isGrounded = false;
-        this.isBig = false;
-        this.invincible = 0;
+        this.dir = 1;
+        this.grounded = false;
         this.climbing = false;
-        this.currentLadder = null;
+        this.big = false;
+        this.invuln = 0;
+        this.starTimer = 0;
       }
-
-      draw() {
-        ctx.save();
-        if (this.invincible > 0 && Math.floor(Date.now() / 100) % 2 === 0) {
-          ctx.globalAlpha = 0.5;
-        }
-        ctx.fillStyle = this.isBig ? '#00f' : '#f00';
-        ctx.fillRect(this.x, this.y, this.width, this.height);
-        // Face
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(this.x + 20, this.y + 10, 15, 15);
-        ctx.restore();
-      }
-
-      update() {
-        this.invincible = Math.max(0, this.invincible - 1);
-
-        if (this.climbing) {
-          this.vy = 0;
-          this.x = this.currentLadder.x + this.currentLadder.width/2 - this.width/2;
-          return;
-        }
-
-        this.vy += gravity;
-        this.x += this.vx;
-        this.y += this.vy;
-
-        // Floor collision
-        if (this.y + this.height > canvas.height - 50) {
-          this.y = canvas.height - 50 - this.height;
-          this.vy = 0;
-          this.isGrounded = true;
-        }
-
-        // Screen bounds
-        if (this.x < camera.x + 10) this.x = camera.x + 10;
-        if (this.x + this.width > camera.x + canvas.width - 50) {
-          gameOver = true; // Fell behind
-        }
-      }
-
-      jump() {
-        if (this.isGrounded && !this.climbing) {
-          this.vy = -14;
-          this.isGrounded = false;
-        }
-      }
-    }
-
-    const player = new Player();
-    const camera = { x: 0 };
-
-    class Platform {
-      constructor(x, y, w, h, type = 'solid') {
-        this.x = x;
-        this.y = y;
-        this.width = w;
-        this.height = h;
-        this.type = type; // solid, brick, question
-        this.hit = false;
-      }
-
-      draw() {
-        ctx.fillStyle = this.type === 'solid' ? '#8B4513' : (this.type === 'brick' ? '#CD853F' : '#FFD700');
-        if (this.hit) ctx.fillStyle = '#666';
-        ctx.fillRect(this.x - camera.x, this.y, this.width, this.height);
-      }
-    }
-
-    class Ladder {
-      constructor(x, y, h) {
-        this.x = x;
-        this.y = y;
-        this.width = 40;
-        this.height = h;
-      }
-      draw() {
-        ctx.fillStyle = '#A52A2A';
-        for(let i=0; i<this.height; i+=20) {
-          ctx.fillRect(this.x - camera.x, this.y + i, this.width, 5);
-          ctx.fillRect(this.x - camera.x + 10, this.y + i, 20, 20);
-        }
-      }
-    }
-
-    class Enemy {
-      constructor(x, y, type = 'spider') {
-        this.x = x;
-        this.y = y;
-        this.width = 40;
-        this.height = 30;
-        this.vx = -1.5;
-        this.type = type;
-      }
-      draw() {
-        ctx.fillStyle = this.type === 'spider' ? '#8b0000' : '#006400';
-        ctx.fillRect(this.x - camera.x, this.y, this.width, this.height);
-      }
-      update() {
-        this.x += this.vx;
-        if (Math.random() < 0.02) this.vx = -this.vx;
-      }
-    }
-
-    class Pipe {
-      constructor(x, y, isGreen = true) {
-        this.x = x;
-        this.y = y;
-        this.width = 60;
-        this.height = 80;
-        this.isGreen = isGreen;
-      }
-      draw() {
-        ctx.fillStyle = this.isGreen ? '#008000' : '#ff0000';
-        ctx.fillRect(this.x - camera.x, this.y, this.width, this.height);
-        ctx.fillRect(this.x - camera.x - 10, this.y, this.width + 20, 20);
-      }
-    }
-
-    class FallingObj {
-      constructor(x) {
-        this.x = x;
-        this.y = -50;
-        this.vy = 2;
-        this.radius = 15;
-      }
-      draw() {
-        ctx.fillStyle = '#555';
-        ctx.beginPath();
-        ctx.arc(this.x - camera.x, this.y, this.radius, 0, Math.PI*2);
-        ctx.fill();
-      }
-      update() {
-        this.vy += 0.2; // accelerates
-        this.y += this.vy;
-      }
-    }
-
-    let platforms = [];
-    let ladders = [];
-    let enemies = [];
-    let pipes = [];
-    let fallingObjs = [];
-
-    function initLevel() {
-      platforms = [
-        new Platform(0, canvas.height - 50, 5000, 50, 'solid'),
-        new Platform(400, canvas.height - 180, 300, 20, 'brick'),
-        new Platform(900, canvas.height - 300, 300, 20, 'question'),
-        new Platform(1500, canvas.height - 180, 400, 20, 'brick')
-      ];
-      ladders = [
-        new Ladder(600, canvas.height - 180, 130),
-        new Ladder(1100, canvas.height - 300, 120)
-      ];
-      enemies = [
-        new Enemy(500, canvas.height - 210, 'spider'),
-        new Enemy(1600, canvas.height - 210, 'monster')
-      ];
-      pipes = [
-        new Pipe(300, canvas.height - 130, true),
-        new Pipe(2000, canvas.height - 130, false)
-      ];
-      fallingObjs = [];
-      player.x = 100;
-      player.y = 300;
-    }
-
-    initLevel();
-
-    // Controls
-    const keys = {};
-    window.addEventListener('keydown', e => keys[e.code] = true);
-    window.addEventListener('keyup', e => keys[e.code] = false);
-
-    document.getElementById('btnLeft').addEventListener('pointerdown', () => keys['ArrowLeft'] = true);
-    document.getElementById('btnLeft').addEventListener('pointerup', () => keys['ArrowLeft'] = false);
-    document.getElementById('btnRight').addEventListener('pointerdown', () => keys['ArrowRight'] = true);
-    document.getElementById('btnRight').addEventListener('pointerup', () => keys['ArrowRight'] = false);
-    document.getElementById('btnUp').addEventListener('pointerdown', () => keys['ArrowUp'] = true);
-    document.getElementById('btnUp').addEventListener('pointerup', () => keys['ArrowUp'] = false);
-    document.getElementById('btnDown').addEventListener('pointerdown', () => keys['ArrowDown'] = true);
-    document.getElementById('btnDown').addEventListener('pointerup', () => keys['ArrowDown'] = false);
-    document.getElementById('btnJump').addEventListener('pointerdown', () => player.jump());
-
-    function update() {
-      if (gameOver) return;
-
-      camera.x += scrollSpeed;
-
-      if (keys['ArrowLeft']) player.vx = -4;
-      else if (keys['ArrowRight']) player.vx = 4;
-      else player.vx = 0;
-
-      // Ladder logic
-      player.climbing = false;
-      ladders.forEach(l => {
-        if (player.x + player.width > l.x && player.x < l.x + l.width &&
-            player.y + player.height > l.y && player.y < l.y + l.height) {
-          if (keys['ArrowUp'] || keys['ArrowDown']) {
-            player.climbing = true;
-            player.currentLadder = l;
-            if (keys['ArrowUp']) player.y -= 3;
-            if (keys['ArrowDown']) player.y += 3;
-          }
-        }
-      });
-
-      player.update();
-
-      // Platform collisions
-      platforms.forEach(p => {
-        if (player.vx > 0 && player.x + player.width > p.x && player.x < p.x + p.width &&
-            player.y + player.height > p.y && player.y < p.y + p.height && !player.isGrounded) {
-             // landing
-        }
-        if (player.y + player.height > p.y && player.y + player.height < p.y + p.height + 10 &&
-            player.x + player.width > p.x && player.x < p.x + p.width && player.vy > 0) {
-          player.y = p.y - player.height;
-          player.vy = 0;
-          player.isGrounded = true;
-        }
-      });
-
-      // Pipe collisions
-      pipes.forEach(pi => {
-        if (player.x < pi.x + pi.width && player.x + player.width > pi.x &&
-            player.y < pi.y + pi.height && player.y + player.height > pi.y) {
-          if (!pi.isGreen) {
-            hp = 0;
-            gameOver = true;
-          } else {
-            if (keys['ArrowDown']) {
-              level++;
-              if(level > 10) level = 10;
-              initLevel();
-            }
-          }
-        }
-      });
-
-      // Enemy logic
-      enemies.forEach((e, index) => {
-        e.update();
-        if (player.x < e.x + e.width && player.x + player.width > e.x &&
-            player.y < e.y + e.height && player.y + player.height > e.y) {
-          if (player.vy > 0 && player.y + player.height < e.y + 20) {
-            enemies.splice(index, 1);
-            coins += 10;
-          } else if (player.invincible === 0) {
-            hp--;
-            player.invincible = 60;
-            if (hp <= 0) gameOver = true;
-          }
-        }
-      });
-
-      // Falling Objects
-      if (Math.random() < 0.05) {
-        fallingObjs.forEach((fo, idx) => {
-           fo.update();
-           if(fo.y > canvas.height) fallingObjs.splice(idx, 1);
-           if(Math.hypot((fo.x - player.x - player.width/2), (fo.y - player.y - player.height/2)) < fo.radius + player.width/2) {
-              hp = 0;
-              gameOver = true;
-           }
-        });
-      }
-      if(Math.random() < 0.03) {
-         fallingObjs.push(new FallingObj(camera.x + Math.random() * canvas.width));
-      }
-
-      document.getElementById('lvlDisplay').innerText = level;
-      document.getElementById('coinsDisplay').innerText = coins;
-      document.getElementById('hpDisplay').innerText = hp;
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      ctx.fillStyle = '#5c94fc';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      platforms.forEach(p => p.draw());
-      ladders.forEach(l => l.draw());
-      pipes.forEach(pi => pi.draw());
-      enemies.forEach(e => e.draw());
-      fallingObjs.forEach(fo => fo.draw());
-      player.draw();
-
-      if (gameOver) {
-        ctx.fillStyle = 'rgba(0,0,0,0.7)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = '#fff';
-        ctx.font = '48px sans-serif';
-        ctx.fillText('GAME OVER', canvas.width/2 - 120, canvas.height/2);
-      }
-
-      update();
-      requestAnimationFrame(draw);
-    }
-
-    draw();
-  </script>
-</body>
-</html>
+      grow() {
