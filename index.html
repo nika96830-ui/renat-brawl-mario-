@@ -201,3 +201,847 @@
         this.starTimer = 0;
       }
       grow() {
+        if (!this.big) {
+          this.big = true;
+          this.y -= 18;
+          this.h = 72;
+          this.w = 44;
+        }
+      }
+      shrink() {
+        if (this.big) {
+          this.big = false;
+          this.h = 54;
+          this.w = 36;
+          this.invuln = 90;
+          return true;
+        }
+        return false;
+      }
+      jump() {
+        if (state !== 'playing') return;
+        if (this.grounded || this.climbing) {
+          this.vy = -14.8;
+          this.grounded = false;
+          this.climbing = false;
+        }
+      }
+      draw() {
+        const sx = this.x - cameraX;
+        ctx.save();
+        if (this.invuln > 0 && Math.floor(Date.now() / 80) % 2 === 0) {
+          ctx.globalAlpha = 0.45;
+        }
+        if (this.starTimer > 0) {
+          const colors = ['#ffeb3b', '#00e5ff', '#ff4081', '#76ff03'];
+          ctx.shadowColor = colors[Math.floor(Date.now() / 70) % colors.length];
+          ctx.shadowBlur = 18;
+        }
+        // Рубашка и комбинезон
+        ctx.fillStyle = this.starTimer > 0 ? '#ffd700' : '#e52521';
+        ctx.fillRect(sx + 4, this.y + 18, this.w - 8, this.h - 26);
+        ctx.fillStyle = '#1e50ff';
+        ctx.fillRect(sx + 6, this.y + this.h * 0.54, this.w - 12, this.h * 0.34);
+        // Ботинки
+        ctx.fillStyle = '#5c2c06';
+        ctx.fillRect(sx + 2, this.y + this.h - 8, 13, 8);
+        ctx.fillRect(sx + this.w - 15, this.y + this.h - 8, 13, 8);
+        // Лицо
+        ctx.fillStyle = '#ffcc99';
+        ctx.fillRect(sx + 6, this.y + 6, this.w - 12, 14);
+        // Глаз
+        ctx.fillStyle = '#000';
+        ctx.fillRect(this.dir === 1 ? sx + this.w - 12 : sx + 8, this.y + 10, 4, 5);
+        // Кепка с R
+        ctx.fillStyle = '#e52521';
+        ctx.fillRect(sx + 4, this.y, this.w - 8, 8);
+        ctx.fillRect(this.dir === 1 ? sx + 10 : sx, this.y + 4, this.w - 6, 4);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 9px sans-serif';
+        ctx.fillText('R', sx + this.w / 2 - 3.5, this.y + 7.5);
+        ctx.restore();
+      }
+    }
+
+    class Block {
+      constructor(x, y, type = 'brick') {
+        this.x = x;
+        this.y = y;
+        this.w = 42;
+        this.h = 42;
+        this.type = type; // brick | lucky_coin | lucky_mushroom | lucky_star
+        this.used = false;
+      }
+      draw() {
+        const sx = this.x - cameraX;
+        if (sx + this.w < -20 || sx > canvas.width + 20) return;
+        if (this.type.startsWith('lucky')) {
+          ctx.fillStyle = this.used ? '#8d6e63' : '#f1c40f';
+        } else {
+          ctx.fillStyle = level >= 5 ? '#546e7a' : '#c84c0c';
+        }
+        ctx.fillRect(sx, this.y, this.w, this.h);
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(sx, this.y, this.w, this.h);
+        if (this.type.startsWith('lucky') && !this.used) {
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 23px sans-serif';
+          ctx.fillText('?', sx + 14, this.y + 29);
+        }
+      }
+    }
+
+    class MovingPlatform {
+      constructor(x, y, w, rangeX, rangeY, speed = 0.025) {
+        this.startX = x;
+        this.startY = y;
+        this.x = x;
+        this.y = y;
+        this.prevX = x;
+        this.prevY = y;
+        this.w = w;
+        this.h = 18;
+        this.rangeX = rangeX;
+        this.rangeY = rangeY;
+        this.speed = speed;
+        this.t = Math.random() * Math.PI * 2;
+      }
+      update() {
+        this.prevX = this.x;
+        this.prevY = this.y;
+        this.t += this.speed;
+        this.x = this.startX + Math.sin(this.t) * this.rangeX;
+        this.y = this.startY + Math.cos(this.t) * this.rangeY;
+      }
+      get dx() { return this.x - this.prevX; }
+      get dy() { return this.y - this.prevY; }
+      draw() {
+        const sx = this.x - cameraX;
+        if (sx + this.w < -30 || sx > canvas.width + 30) return;
+        ctx.fillStyle = '#f39c12';
+        ctx.fillRect(sx, this.y, this.w, this.h);
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(sx, this.y, this.w, this.h);
+      }
+    }
+
+    class PowerUp {
+      constructor(x, y, kind = 'mushroom') {
+        this.x = x;
+        this.y = y;
+        this.w = 32;
+        this.h = 32;
+        this.vx = kind === 'star' ? 2.4 : 1.8;
+        this.vy = kind === 'star' ? -6 : 0;
+        this.kind = kind; // mushroom | star
+      }
+      update(floorY) {
+        this.vy += GRAVITY;
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.y + this.h > floorY) {
+          this.y = floorY - this.h;
+          this.vy = this.kind === 'star' ? -10 : 0;
+        }
+      }
+      draw() {
+        const sx = this.x - cameraX;
+        if (this.kind === 'star') {
+          ctx.fillStyle = '#ffe600';
+          ctx.beginPath();
+          ctx.arc(sx + 16, this.y + 16, 15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#000';
+          ctx.fillRect(sx + 11, this.y + 12, 3, 6);
+          ctx.fillRect(sx + 18, this.y + 12, 3, 6);
+        } else {
+          ctx.fillStyle = '#ff2a2a';
+          ctx.beginPath();
+          ctx.arc(sx + 16, this.y + 16, 16, Math.PI, 0);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.beginPath();
+          ctx.arc(sx + 10, this.y + 10, 4, 0, Math.PI * 2);
+          ctx.arc(sx + 22, this.y + 10, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffe0b2';
+          ctx.fillRect(sx + 8, this.y + 16, 16, 14);
+        }
+      }
+    }
+
+    class Ladder {
+      constructor(x, topY, bottomY) {
+        this.x = x;
+        this.y = topY;
+        this.w = 44;
+        this.h = bottomY - topY;
+      }
+      draw() {
+        const sx = this.x - cameraX;
+        if (sx + this.w < -20 || sx > canvas.width + 20) return;
+        ctx.fillStyle = '#7b3f00';
+        ctx.fillRect(sx + 4, this.y, 6, this.h);
+        ctx.fillRect(sx + this.w - 10, this.y, 6, this.h);
+        ctx.fillStyle = '#d48c46';
+        for (let py = this.y + 10; py < this.y + this.h; py += 22) {
+          ctx.fillRect(sx + 4, py, this.w - 8, 5);
+        }
+      }
+    }
+
+    class Pipe {
+      constructor(x, h, isGreen = true, isExit = false) {
+        this.x = x;
+        this.w = 64;
+        this.h = h;
+        this.y = canvas.height - GROUND_H - h;
+        this.isGreen = isGreen;
+        this.isExit = isExit;
+      }
+      draw() {
+        const sx = this.x - cameraX;
+        if (sx + this.w < -25 || sx > canvas.width + 25) return;
+        ctx.fillStyle = this.isGreen ? '#00a800' : '#d62828';
+        ctx.fillRect(sx + 6, this.y + 22, this.w - 12, this.h - 22);
+        ctx.fillRect(sx, this.y, this.w, 22);
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(sx + 6, this.y + 22, this.w - 12, this.h - 22);
+        ctx.strokeRect(sx, this.y, this.w, 22);
+        if (this.isExit) {
+          ctx.fillStyle = '#ffe600';
+          ctx.font = 'bold 13px sans-serif';
+          ctx.fillText('EXIT ↓', sx + 10, this.y - 8);
+        }
+      }
+    }
+
+    class Enemy {
+      constructor(x, y, minX, maxX, kind = 'spider') {
+        this.x = x;
+        this.y = y;
+        this.baseY = y;
+        this.w = kind === 'boss' ? 68 : 36;
+        this.h = kind === 'boss' ? 64 : 28;
+        this.vx = kind === 'boss' ? -2.2 : (-1.6 - level * 0.22);
+        this.vy = 0;
+        this.minX = minX;
+        this.maxX = maxX;
+        this.kind = kind; // spider | monster | slime | boss
+        this.hp = kind === 'boss' ? 5 : 1;
+        this.jumpCooldown = 60;
+      }
+      update(floorY) {
+        this.x += this.vx;
+        if (this.x < this.minX || this.x + this.w > this.maxX) {
+          this.vx *= -1;
+        }
+        // Прыгающие слизни (уровни 5-6) и Босс (уровень 6)
+        if (this.kind === 'slime' || this.kind === 'boss') {
+          this.jumpCooldown--;
+          if (this.jumpCooldown <= 0 && this.y + this.h >= floorY - 2) {
+            this.vy = this.kind === 'boss' ? -11.5 : -9.5;
+            this.jumpCooldown = this.kind === 'boss' ? 95 : 75;
+          }
+          this.vy += GRAVITY;
+          this.y += this.vy;
+          if (this.y + this.h > floorY) {
+            this.y = floorY - this.h;
+            this.vy = 0;
+          }
+        }
+      }
+      draw() {
+        const sx = this.x - cameraX;
+        if (sx + this.w < -40 || sx > canvas.width + 40) return;
+        if (this.kind === 'spider') {
+          ctx.fillStyle = '#c00000';
+          ctx.beginPath();
+          ctx.arc(sx + 18, this.y + 14, 13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#5a0000';
+          ctx.lineWidth = 3;
+          for (let i = -1; i <= 1; i++) {
+            ctx.beginPath();
+            ctx.moveTo(sx + 18, this.y + 14);
+            ctx.lineTo(sx + 18 + i * 18, this.y + 27);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(sx + 11, this.y + 9, 4, 4);
+          ctx.fillRect(sx + 21, this.y + 9, 4, 4);
+        } else if (this.kind === 'slime') {
+          ctx.fillStyle = '#ff5722';
+          ctx.beginPath();
+          ctx.arc(sx + 18, this.y + 20, 16, Math.PI, 0);
+          ctx.fill();
+          ctx.fillRect(sx + 2, this.y + 20, 32, 8);
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(sx + 10, this.y + 12, 5, 5);
+          ctx.fillRect(sx + 21, this.y + 12, 5, 5);
+        } else if (this.kind === 'boss') {
+          ctx.fillStyle = '#2e7d32';
+          ctx.fillRect(sx + 6, this.y + 10, this.w - 12, this.h - 10);
+          // Шипы на панцире
+          ctx.fillStyle = '#fff';
+          for (let s = 12; s < this.w - 12; s += 14) {
+            ctx.beginPath();
+            ctx.moveTo(sx + s, this.y + 10);
+            ctx.lineTo(sx + s + 6, this.y);
+            ctx.lineTo(sx + s + 12, this.y + 10);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#ff1744';
+          ctx.fillRect(sx + 14, this.y + 22, 10, 8);
+          ctx.fillRect(sx + 42, this.y + 22, 10, 8);
+          // Полоска HP Босса
+          ctx.fillStyle = '#000';
+          ctx.fillRect(sx, this.y - 14, this.w, 7);
+          ctx.fillStyle = '#ff1744';
+          ctx.fillRect(sx, this.y - 14, (this.w * this.hp) / 5, 7);
+        } else {
+          ctx.fillStyle = '#6a0dad';
+          ctx.fillRect(sx + 4, this.y + 2, 28, 24);
+          ctx.fillStyle = '#ffeb3b';
+          ctx.fillRect(sx + 9, this.y + 8, 5, 5);
+          ctx.fillRect(sx + 22, this.y + 8, 5, 5);
+        }
+      }
+    }
+
+    class Fireball {
+      constructor(x, y, dir) {
+        this.x = x;
+        this.y = y;
+        this.vx = dir * 9.5;
+        this.r = 7;
+        this.life = 80;
+      }
+      update() {
+        this.x += this.vx;
+        this.life--;
+      }
+      draw() {
+        const sx = this.x - cameraX;
+        ctx.fillStyle = '#ff6f00';
+        ctx.beginPath();
+        ctx.arc(sx, this.y, this.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    class FallingItem {
+      constructor(x) {
+        this.x = x;
+        this.y = -20;
+        this.vy = 2.2 + level * 0.2;
+        this.r = 13;
+      }
+      update() {
+        const nearGroundFactor = Math.max(0, this.y / canvas.height);
+        this.vy += 0.16 + nearGroundFactor * (0.42 + level * 0.05);
+        this.y += this.vy;
+      }
+      draw() {
+        const sx = this.x - cameraX;
+        ctx.fillStyle = '#2c3e50';
+        ctx.beginPath();
+        ctx.arc(sx, this.y, this.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e74c3c';
+        ctx.beginPath();
+        ctx.arc(sx, this.y - 4, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    const player = new Player();
+    let blocks = [];
+    let movingPlatforms = [];
+    let ladders = [];
+    let pipes = [];
+    let enemies = [];
+    let powerups = [];
+    let fireballs = [];
+    let fallingItems = [];
+
+    function setupLevel(lvl) {
+      player.reset();
+      cameraX = 0;
+      blocks = [];
+      movingPlatforms = [];
+      ladders = [];
+      pipes = [];
+      enemies = [];
+      powerups = [];
+      fireballs = [];
+      fallingItems = [];
+
+      const floorY = canvas.height - GROUND_H;
+      levelEndX = 2400 + lvl * 350;
+
+      const theme = LEVEL_THEMES[lvl] || LEVEL_THEMES[1];
+      document.getElementById('levelBadge').textContent = theme.name;
+
+      // Стартовые блоки
+      blocks.push(new Block(240, floorY - 135, 'lucky_coin'));
+      blocks.push(new Block(282, floorY - 135, 'brick'));
+      blocks.push(new Block(324, floorY - 135, 'lucky_mushroom'));
+      blocks.push(new Block(366, floorY - 135, 'brick'));
+
+      // Платформа + лестница
+      for (let i = 0; i < 6; i++) {
+        blocks.push(new Block(560 + i * 42, floorY - 170, i === 2 ? 'lucky_coin' : 'brick'));
+      }
+      ladders.push(new Ladder(515, floorY - 170, floorY));
+
+      // Красная опасная труба и зелёная безопасная труба
+      pipes.push(new Pipe(900, 75, false, false));
+      pipes.push(new Pipe(1160, 90, true, false));
+
+      // На уровнях 3+ добавляем дополнительную красную трубу
+      if (lvl >= 3) {
+        pipes.push(new Pipe(1310, 68, false, false));
+      }
+
+      // Второй ярус + лестницы
+      for (let i = 0; i < 7; i++) {
+        let bType = 'brick';
+        if (i === 3) bType = lvl === 6 ? 'lucky_star' : 'lucky_mushroom';
+        blocks.push(new Block(1460 + i * 42, floorY - 190, bType));
+      }
+      ladders.push(new Ladder(1415, floorY - 190, floorY));
+      ladders.push(new Ladder(1755, floorY - 190, floorY));
+
+      // Базовые враги
+      enemies.push(new Enemy(450, floorY - 28, 420, 850, 'spider'));
+      enemies.push(new Enemy(600, floorY - 198, 560, 800, 'spider'));
+      enemies.push(new Enemy(1010, floorY - 28, 975, 1145, 'monster'));
+      enemies.push(new Enemy(1510, floorY - 218, 1460, 1740, 'spider'));
+
+      // УРОВЕНЬ 5: Движущиеся лифты + огненные прыгающие слизни
+      if (lvl >= 5) {
+        movingPlatforms.push(new MovingPlatform(1880, floorY - 140, 110, 90, 0, 0.03));
+        movingPlatforms.push(new MovingPlatform(2140, floorY - 220, 110, 0, 75, 0.035));
+        blocks.push(new Block(2340, floorY - 240, 'lucky_coin'));
+        blocks.push(new Block(2382, floorY - 240, 'lucky_mushroom'));
+
+        enemies.push(new Enemy(1950, floorY - 28, 1850, 2450, 'slime'));
+        enemies.push(new Enemy(2550, floorY - 28, 2400, levelEndX - 360, 'slime'));
+      } else {
+        enemies.push(new Enemy(1880, floorY - 28, 1810, levelEndX - 240, 'monster'));
+      }
+
+      // УРОВЕНЬ 6: Большой Босс перед финишной трубой
+      if (lvl === 6) {
+        enemies.push(new Enemy(levelEndX - 460, floorY - 64, levelEndX - 680, levelEndX - 240, 'boss'));
+      }
+
+      // Финишная зелёная труба (EXIT)
+      pipes.push(new Pipe(levelEndX - 180, 100, true, true));
+    }
+
+    setupLevel(level);
+
+    function startLevelTransition(targetLvl) {
+      state = 'transition';
+      nextLevelTarget = targetLvl;
+      transitionTimer = 0;
+      transitionPhase = 'sink';
+      input.left = input.right = input.up = input.down = false;
+    }
+
+    function showEndScreen(title, text) {
+      document.getElementById('overlayTitle').textContent = title;
+      document.getElementById('overlayText').textContent = text;
+      document.getElementById('overlay').style.display = 'flex';
+    }
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      document.getElementById('overlay').style.display = 'none';
+      if (state === 'gameover' || state === 'win') {
+        level = 1;
+        coins = 0;
+        hp = 3;
+      }
+      state = 'playing';
+      setupLevel(level);
+    });
+
+    function fireProjectile() {
+      if (state !== 'playing') return;
+      fireballs.push(new Fireball(player.x + player.w / 2, player.y + player.h / 2, player.dir));
+    }
+
+    function bindControl(id, prop, onPress) {
+      const el = document.getElementById(id);
+      const down = (e) => {
+        e.preventDefault();
+        el.classList.add('active');
+        if (prop) input[prop] = true;
+        if (onPress) onPress();
+      };
+      const up = (e) => {
+        e.preventDefault();
+        el.classList.remove('active');
+        if (prop) input[prop] = false;
+      };
+      el.addEventListener('pointerdown', down);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+      el.addEventListener('pointerleave', up);
+    }
+
+    bindControl('btnLeft', 'left');
+    bindControl('btnRight', 'right');
+    bindControl('btnUp', 'up');
+    bindControl('btnDown', 'down');
+    bindControl('btnJump', null, () => player.jump());
+    bindControl('btnFire', null, () => fireProjectile());
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
+      if (e.code === 'ArrowUp' || e.code === 'KeyW') input.up = true;
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') input.down = true;
+      if (e.code === 'Space') player.jump();
+      if (e.code === 'KeyF') fireProjectile();
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = false;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = false;
+      if (e.code === 'ArrowUp' || e.code === 'KeyW') input.up = false;
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') input.down = false;
+    });
+
+    function overlaps(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function hurtPlayer() {
+      if (player.invuln > 0 || player.starTimer > 0) return;
+      if (player.shrink()) return;
+      hp -= 1;
+      player.invuln = 90;
+      if (hp <= 0) {
+        hp = 0;
+        state = 'gameover';
+        showEndScreen('GAME OVER', 'Попробуй ещё раз!');
+      }
+    }
+
+    function update() {
+      // Анимация красивого перехода между уровнями
+      if (state === 'transition') {
+        transitionTimer++;
+        if (transitionPhase === 'sink') {
+          player.y += 2.2;
+          if (transitionTimer >= 35) {
+            transitionPhase = 'curtain';
+            transitionTimer = 0;
+          }
+        } else if (transitionPhase === 'curtain') {
+          if (transitionTimer === 35) {
+            level = nextLevelTarget;
+            setupLevel(level);
+          }
+          if (transitionTimer >= 85) {
+            state = 'playing';
+          }
+        }
+        return;
+      }
+
+      if (state !== 'playing') return;
+
+      player.invuln = Math.max(0, player.invuln - 1);
+      player.starTimer = Math.max(0, player.starTimer - 1);
+
+      if (input.left) {
+        player.vx = -4.6;
+        player.dir = -1;
+      } else if (input.right) {
+        player.vx = 4.6;
+        player.dir = 1;
+      } else {
+        player.vx = 0;
+      }
+
+      // Лестницы
+      const touchingLadder = ladders.some((l) => overlaps(player, l));
+      if (touchingLadder && (input.up || input.down)) {
+        player.climbing = true;
+        player.vy = 0;
+        if (input.up) player.y -= 3.8;
+        if (input.down) player.y += 3.8;
+      } else if (!touchingLadder) {
+        player.climbing = false;
+      }
+
+      if (!player.climbing) {
+        player.vy += GRAVITY;
+      }
+
+      // Движущиеся платформы (уровни 5–6)
+      for (const mp of movingPlatforms) {
+        mp.update();
+      }
+
+      // Горизонтальное движение и боковые столкновения с трубами
+      player.x = Math.max(10, Math.min(player.x + player.vx, levelEndX - player.w - 20));
+      for (const p of pipes) {
+        if (overlaps(player, p)) {
+          if (player.vx > 0) player.x = p.x - player.w;
+          else if (player.vx < 0) player.x = p.x + p.w;
+        }
+      }
+
+      // Вертикальное движение и пол
+      player.y += player.vy;
+      player.grounded = false;
+
+      const floorY = canvas.height - GROUND_H;
+      if (player.y + player.h >= floorY) {
+        player.y = floorY - player.h;
+        player.vy = 0;
+        player.grounded = true;
+      }
+
+      // Столкновение с движущимися лифтами
+      for (const mp of movingPlatforms) {
+        if (
+          player.vy >= 0 &&
+          player.x + player.w > mp.x + 4 &&
+          player.x < mp.x + mp.w - 4 &&
+          player.y + player.h >= mp.y &&
+          player.y + player.h - player.vy <= mp.y + 14
+        ) {
+          player.y = mp.y - player.h;
+          player.vy = 0;
+          player.grounded = true;
+          player.x += mp.dx;
+        }
+      }
+
+      // Блоки сверху и снизу
+      for (const b of blocks) {
+        if (overlaps(player, b)) {
+          if (player.vy > 0 && player.y + player.h - player.vy <= b.y + 8) {
+            player.y = b.y - player.h;
+            player.vy = 0;
+            player.grounded = true;
+          } else if (player.vy < 0 && player.y - player.vy >= b.y + b.h - 8) {
+            player.y = b.y + b.h;
+            player.vy = 2;
+            if (!b.used && b.type.startsWith('lucky')) {
+              b.used = true;
+              if (b.type === 'lucky_coin') {
+                coins += 5;
+              } else if (b.type === 'lucky_mushroom') {
+                powerups.push(new PowerUp(b.x + 5, b.y - 34, 'mushroom'));
+              } else if (b.type === 'lucky_star') {
+                powerups.push(new PowerUp(b.x + 5, b.y - 34, 'star'));
+              }
+            }
+          }
+        }
+      }
+
+      // Трубы сверху: красная опасна, зелёная безопасна, финишная зелёная по ↓ запускает переход
+      for (const p of pipes) {
+        if (
+          player.x + player.w > p.x + 4 &&
+          player.x < p.x + p.w - 4 &&
+          player.y + player.h >= p.y &&
+          player.y + player.h - player.vy <= p.y + 12
+        ) {
+          player.y = p.y - player.h;
+          player.vy = 0;
+          player.grounded = true;
+
+          if (!p.isGreen) {
+            hurtPlayer();
+          } else if (p.isExit && input.down) {
+            const bossAlive = enemies.some((e) => e.kind === 'boss');
+            if (bossAlive) {
+              document.getElementById('levelBadge').textContent = 'Сначала победи Босса!';
+              return;
+            }
+            if (level < MAX_LEVELS) {
+              startLevelTransition(level + 1);
+              return;
+            } else {
+              state = 'win';
+              showEndScreen('ПОБЕДА!', `Все ${MAX_LEVELS} уровней пройдены! Монет: ${coins}`);
+              return;
+            }
+          }
+        }
+      }
+
+      // Бонусы (грибы и супер-звезда)
+      for (let i = powerups.length - 1; i >= 0; i--) {
+        const pu = powerups[i];
+        pu.update(floorY);
+        if (overlaps(player, pu)) {
+          if (pu.kind === 'star') {
+            player.starTimer = 420;
+            coins += 20;
+          } else {
+            player.grow();
+            coins += 10;
+          }
+          powerups.splice(i, 1);
+        }
+      }
+
+      // Огненные шары
+      for (let i = fireballs.length - 1; i >= 0; i--) {
+        const f = fireballs[i];
+        f.update();
+        if (f.life <= 0) {
+          fireballs.splice(i, 1);
+          continue;
+        }
+        for (let j = enemies.length - 1; j >= 0; j--) {
+          const e = enemies[j];
+          if (f.x > e.x && f.x < e.x + e.w && f.y > e.y && f.y < e.y + e.h) {
+            fireballs.splice(i, 1);
+            e.hp -= 1;
+            if (e.hp <= 0) {
+              coins += e.kind === 'boss' ? 50 : 5;
+              enemies.splice(j, 1);
+            }
+            break;
+          }
+        }
+      }
+
+      // Враги
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        e.update(floorY);
+        if (overlaps(player, e)) {
+          if (player.starTimer > 0) {
+            coins += e.kind === 'boss' ? 50 : 5;
+            enemies.splice(i, 1);
+          } else if (player.vy > 0 && player.y + player.h - player.vy <= e.y + 16) {
+            player.vy = -11;
+            e.hp -= 1;
+            if (e.hp <= 0) {
+              coins += e.kind === 'boss' ? 50 : 5;
+              enemies.splice(i, 1);
+            }
+          } else {
+            hurtPlayer();
+          }
+        }
+      }
+
+      // Падающие сверху объекты
+      const spawnRate = 0.012 + level * 0.004;
+      if (Math.random() < spawnRate) {
+        fallingItems.push(new FallingItem(cameraX + 100 + Math.random() * Math.max(120, canvas.width - 140)));
+      }
+      for (let i = fallingItems.length - 1; i >= 0; i--) {
+        const item = fallingItems[i];
+        item.update();
+        if (item.y > floorY) {
+          fallingItems.splice(i, 1);
+          continue;
+        }
+        const cx = player.x + player.w / 2;
+        const cy = player.y + player.h / 2;
+        if (Math.hypot(item.x - cx, item.y - cy) < item.r + player.w / 2) {
+          fallingItems.splice(i, 1);
+          hurtPlayer();
+        }
+      }
+
+      // Плавная камера за Марио
+      const targetCam = player.x - canvas.width * 0.34;
+      cameraX = Math.max(0, Math.min(targetCam, Math.max(0, levelEndX - canvas.width + 60)));
+
+      document.getElementById('lvlVal').textContent = level;
+      document.getElementById('coinsVal').textContent = coins;
+      document.getElementById('hpVal').textContent = hp;
+    }
+
+    function draw() {
+      const theme = LEVEL_THEMES[level] || LEVEL_THEMES[1];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Небо
+      ctx.fillStyle = theme.sky;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Облака или звёзды на ночных уровнях (5–6)
+      if (level >= 5) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        for (let s = 40; s < levelEndX; s += 190) {
+          const sx = (s - cameraX * 0.3) % (canvas.width + 100);
+          ctx.fillRect(sx, 85 + (s % 140), 3, 3);
+        }
+      } else {
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        for (let cx = 140; cx < levelEndX; cx += 440) {
+          const sx = cx - cameraX * 0.5;
+          ctx.beginPath();
+          ctx.arc(sx, 120, 24, 0, Math.PI * 2);
+          ctx.arc(sx + 26, 115, 30, 0, Math.PI * 2);
+          ctx.arc(sx + 54, 120, 22, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Земля
+      const floorY = canvas.height - GROUND_H;
+      ctx.fillStyle = theme.grass;
+      ctx.fillRect(0, floorY, canvas.width, 14);
+      ctx.fillStyle = theme.dirt;
+      ctx.fillRect(0, floorY + 14, canvas.width, GROUND_H - 14);
+
+      ladders.forEach((l) => l.draw());
+      blocks.forEach((b) => b.draw());
+      movingPlatforms.forEach((mp) => mp.draw());
+      powerups.forEach((pu) => pu.draw());
+      enemies.forEach((e) => e.draw());
+      fireballs.forEach((f) => f.draw());
+      fallingItems.forEach((item) => item.draw());
+
+      // Рисуем Марио перед трубами при погружении в трубу
+      player.draw();
+      pipes.forEach((p) => p.draw());
+
+      // Красивая шторка перехода между уровнями
+      if (state === 'transition' && transitionPhase === 'curtain') {
+        const alpha = transitionTimer < 35
+          ? transitionTimer / 35
+          : Math.max(0, 1 - (transitionTimer - 35) / 50);
+        ctx.fillStyle = `rgba(10, 10, 22, ${alpha})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (alpha > 0.45) {
+          const nextTheme = LEVEL_THEMES[nextLevelTarget] || LEVEL_THEMES[1];
+          ctx.fillStyle = '#ffd700';
+          ctx.font = 'bold 26px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(nextTheme.name, canvas.width / 2, canvas.height / 2 - 14);
+          ctx.fillStyle = '#fff';
+          ctx.font = '16px sans-serif';
+          ctx.fillText(nextTheme.hint, canvas.width / 2, canvas.height / 2 + 20);
+          ctx.textAlign = 'start';
+        }
+      }
+
+      update();
+      requestAnimationFrame(draw);
+    }
+
+    draw();
+  </script>
+</body>
+</html>
