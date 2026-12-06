@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>RENAT BRAWL MARIO — 6 LEVELS</title>
+  <title>RENAT: BRAWL MARIO</title>
   <style>
     * { box-sizing: border-box; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
     html, body {
@@ -12,28 +12,125 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #5c94fc;
+      background: #1a237e;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     canvas { display: block; width: 100vw; height: 100vh; }
+
+    /* ГЛАВНЫЙ ЭКРАН BRAWL STARS */
+    #mainMenu {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 25%, #3949ab 0%, #1a237e 55%, #0d1240 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(24px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+      z-index: 50;
+      text-align: center;
+    }
+    .brawl-title {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      line-height: 1.1;
+      margin: 0 0 6px;
+      text-shadow: 0 4px 0 #000, 0 6px 14px rgba(0,0,0,0.6);
+    }
+    .brawl-sub {
+      font-size: 28px;
+      font-weight: 900;
+      margin: 0 0 12px;
+      text-shadow: 0 3px 0 #000;
+    }
+    .c-yellow { color: #ffd600; }
+    .c-orange { color: #ff6d00; }
+    .c-red { color: #ff1744; }
+    .c-cyan { color: #00e5ff; }
+    .c-green { color: #00e676; }
+    .c-pink { color: #ff4081; }
+    .c-purple { color: #d500f9; }
+
+    #menuStats {
+      background: rgba(0, 0, 0, 0.35);
+      border: 2px solid rgba(255, 214, 0, 0.5);
+      border-radius: 20px;
+      padding: 6px 18px;
+      color: #ffd600;
+      font-weight: 800;
+      font-size: 16px;
+      margin-bottom: 20px;
+    }
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 340px;
+    }
+    .lvl-card {
+      border: 3px solid #ffd600;
+      border-radius: 16px;
+      padding: 14px 10px;
+      background: linear-gradient(180deg, #ff9100 0%, #e65100 100%);
+      color: #fff;
+      font-weight: 900;
+      font-size: 18px;
+      text-shadow: 1px 2px 0 #000;
+      box-shadow: 0 5px 0 #7f2700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .lvl-card span.desc {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff8e1;
+      text-shadow: none;
+    }
+    .lvl-card:active { transform: translateY(3px); box-shadow: 0 2px 0 #7f2700; }
+    .lvl-card.locked {
+      background: linear-gradient(180deg, #546e7a 0%, #37474f 100%);
+      border-color: #90a4ae;
+      box-shadow: 0 5px 0 #263238;
+      opacity: 0.78;
+    }
+
+    /* ВЕРХНЯЯ ПАНЕЛЬ В ИГРЕ + КНОПКА НАЗАД */
     #ui {
       position: fixed;
-      top: max(16px, env(safe-area-inset-top));
-      left: 14px;
-      right: 14px;
-      display: flex;
+      top: max(14px, env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      display: none;
       justify-content: space-between;
       align-items: center;
       color: #fff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       text-shadow: 2px 2px 0 #000;
-      pointer-events: none;
-      z-index: 20;
+      z-index: 30;
+      gap: 8px;
     }
+    #backBtn {
+      pointer-events: auto;
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 2px solid #ffd600;
+      background: rgba(255, 109, 0, 0.9);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      text-shadow: 1px 1px 0 #000;
+      box-shadow: 0 3px 0 #7f2700;
+    }
+    #backBtn:active { transform: scale(0.95); }
     #levelBadge {
       position: fixed;
-      top: max(42px, calc(env(safe-area-inset-top) + 26px));
+      top: max(52px, calc(env(safe-area-inset-top) + 38px));
       left: 50%;
       transform: translateX(-50%);
       color: #ffe066;
@@ -43,7 +140,10 @@
       pointer-events: none;
       z-index: 20;
       white-space: nowrap;
+      display: none;
     }
+
+    /* КНОПКИ УПРАВЛЕНИЯ */
     .dpad {
       position: fixed;
       left: 14px;
@@ -51,12 +151,13 @@
       width: 168px;
       height: 168px;
       z-index: 25;
+      display: none;
     }
     .actions {
       position: fixed;
       right: 14px;
       bottom: max(28px, env(safe-area-inset-bottom));
-      display: flex;
+      display: none;
       gap: 12px;
       z-index: 25;
     }
@@ -89,10 +190,12 @@
     }
     #btnJump { background: rgba(46, 204, 113, 0.6); }
     #btnFire { background: rgba(231, 76, 60, 0.68); }
+
+    /* ОКНО КОНЦА ИГРЫ / ПОБЕДЫ */
     #overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.82);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -104,34 +207,61 @@
     }
     #overlay h1 { margin: 0 0 10px; font-size: 34px; color: #ffd700; text-shadow: 3px 3px 0 #b71c1c; }
     #overlay p { margin: 0 0 22px; font-size: 17px; max-width: 340px; line-height: 1.4; }
+    .overlay-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
     #restartBtn {
-      padding: 14px 30px;
+      padding: 14px 26px;
       border: none;
       border-radius: 14px;
       background: #2ecc71;
       color: #fff;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       box-shadow: 0 4px 0 #1e8449;
+    }
+    #menuOverlayBtn {
+      padding: 14px 26px;
+      border: none;
+      border-radius: 14px;
+      background: #ff9100;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      box-shadow: 0 4px 0 #b25900;
     }
   </style>
 </head>
 <body>
+  <!-- ГЛАВНЫЙ ЭКРАН -->
+  <div id="mainMenu">
+    <div class="brawl-title">
+      <span class="c-yellow">B</span><span class="c-orange">R</span><span class="c-red">A</span><span class="c-cyan">W</span><span class="c-green">L</span>
+      <span class="c-pink">S</span><span class="c-yellow">T</span><span class="c-orange">A</span><span class="c-cyan">R</span><span class="c-purple">S</span>
+    </div>
+    <div class="brawl-sub">
+      <span class="c-red">R</span><span class="c-yellow">E</span><span class="c-green">N</span><span class="c-cyan">A</span><span class="c-orange">T</span>
+      <span class="c-pink">M</span><span class="c-yellow">A</span><span class="c-red">R</span><span class="c-green">I</span><span class="c-cyan">O</span>
+    </div>
+    <div id="menuStats">🪙 Монеты: <span id="menuCoins">0</span> | Открыто уровней: <span id="menuUnlocked">1</span>/6</div>
+    <div class="levels-grid" id="levelsGrid"></div>
+  </div>
+
+  <!-- ИНТЕРФЕЙС В ИГРЕ -->
   <div id="ui">
-    <span>Уровень: <span id="lvlVal">1</span>/6</span>
-    <span>Монеты: <span id="coinsVal">0</span></span>
-    <span>Жизни: <span id="hpVal">3</span></span>
+    <button id="backBtn">⬅️ Назад</button>
+    <span>Ур: <span id="lvlVal">1</span>/6</span>
+    <span>🪙 <span id="coinsVal">0</span></span>
+    <span>❤️ <span id="hpVal">3</span></span>
   </div>
   <div id="levelBadge">Уровень 1: Солнечная долина</div>
 
-  <div class="dpad">
+  <div class="dpad" id="dpad">
     <button id="btnUp" class="btn" aria-label="Вверх">⬆️</button>
     <button id="btnDown" class="btn" aria-label="Вниз">⬇️</button>
     <button id="btnLeft" class="btn" aria-label="Влево">⬅️</button>
     <button id="btnRight" class="btn" aria-label="Вправо">➡️</button>
   </div>
 
-  <div class="actions">
+  <div class="actions" id="actions">
     <button id="btnJump" class="btn action-btn">JUMP</button>
     <button id="btnFire" class="btn action-btn">FIRE</button>
   </div>
@@ -139,7 +269,10 @@
   <div id="overlay">
     <h1 id="overlayTitle">GAME OVER</h1>
     <p id="overlayText">Попробуй ещё раз!</p>
-    <button id="restartBtn">Играть снова</button>
+    <div class="overlay-btns">
+      <button id="restartBtn">Играть снова</button>
+      <button id="menuOverlayBtn">⬅️ В меню</button>
+    </div>
   </div>
 
   <canvas id="canvas"></canvas>
@@ -160,28 +293,90 @@
     const MAX_LEVELS = 6;
 
     const LEVEL_THEMES = {
-      1: { name: 'Уровень 1: Солнечная долина', sky: '#5c94fc', grass: '#2ecc71', dirt: '#8b4513', hint: 'Дойди до зелёной трубы EXIT и нажми ⬇️' },
-      2: { name: 'Уровень 2: Высокие лестницы', sky: '#4aa3df', grass: '#27ae60', dirt: '#795548', hint: 'Осторожно: больше пауков и лестниц!' },
-      3: { name: 'Уровень 3: Закатный каньон', sky: '#e67e22', grass: '#d35400', dirt: '#5d4037', hint: 'Красные трубы опасны — перепрыгивай их!' },
-      4: { name: 'Уровень 4: Огненный перевал', sky: '#c0392b', grass: '#f39c12', dirt: '#4e342e', hint: 'Быстрые враги и новые препятствия!' },
-      5: { name: 'Уровень 5: Ночные лифты и слизни', sky: '#1a1a2e', grass: '#16a085', dirt: '#2c3e50', hint: 'Новое: летающие платформы-лифты и прыгающие слизни!' },
-      6: { name: 'Уровень 6: Замок Босса и Супер-Звезда', sky: '#120824', grass: '#8e44ad', dirt: '#1f1f2e', hint: 'Новое: Супер-Звезда и Большой Босс перед выходом!' }
+      1: { short: 'Долина', name: 'Уровень 1: Солнечная долина', sky: '#5c94fc', grass: '#2ecc71', dirt: '#8b4513', hint: 'Дойди до зелёной трубы EXIT и нажми ⬇️' },
+      2: { short: 'Лестницы', name: 'Уровень 2: Высокие лестницы', sky: '#4aa3df', grass: '#27ae60', dirt: '#795548', hint: 'Осторожно: больше пауков и лестниц!' },
+      3: { short: 'Каньон', name: 'Уровень 3: Закатный каньон', sky: '#e67e22', grass: '#d35400', dirt: '#5d4037', hint: 'Красные трубы опасны — перепрыгивай их!' },
+      4: { short: 'Перевал', name: 'Уровень 4: Огненный перевал', sky: '#c0392b', grass: '#f39c12', dirt: '#4e342e', hint: 'Быстрые враги и новые препятствия!' },
+      5: { short: 'Ночные лифты', name: 'Уровень 5: Ночные лифты и слизни', sky: '#1a1a2e', grass: '#16a085', dirt: '#2c3e50', hint: 'Новое: летающие платформы-лифты и прыгающие слизни!' },
+      6: { short: 'Замок Босса', name: 'Уровень 6: Замок Босса и Супер-Звезда', sky: '#120824', grass: '#8e44ad', dirt: '#1f1f2e', hint: 'Новое: Супер-Звезда и Большой Босс перед выходом!' }
     };
 
+    let unlockedLevel = Number(localStorage.getItem('renat_mario_unlocked') || 1);
+    let savedCoins = Number(localStorage.getItem('renat_mario_coins') || 0);
+
     let level = 1;
-    let coins = 0;
+    let coins = savedCoins;
     let hp = 3;
-    let state = 'playing'; // playing | transition | gameover | win
+    let state = 'menu'; // menu | playing | transition | gameover | win
     let cameraX = 0;
     let levelEndX = 2600;
-    let hazardCooldown = 140;
+    let hazardCooldown = 380;
 
-    // Параметры перехода между уровнями
     let transitionTimer = 0;
-    let transitionPhase = 'sink'; // sink | curtain | reveal
+    let transitionPhase = 'sink';
     let nextLevelTarget = 2;
 
     const input = { left: false, right: false, up: false, down: false };
+
+    function saveProgress() {
+      localStorage.setItem('renat_mario_unlocked', String(unlockedLevel));
+      localStorage.setItem('renat_mario_coins', String(coins));
+    }
+
+    function setGameUIVisible(visible) {
+      const disp = visible ? 'flex' : 'none';
+      const blockDisp = visible ? 'block' : 'none';
+      document.getElementById('ui').style.display = disp;
+      document.getElementById('levelBadge').style.display = blockDisp;
+      document.getElementById('dpad').style.display = blockDisp;
+      document.getElementById('actions').style.display = disp;
+    }
+
+    function renderMainMenu() {
+      document.getElementById('menuCoins').textContent = coins;
+      document.getElementById('menuUnlocked').textContent = unlockedLevel;
+      const grid = document.getElementById('levelsGrid');
+      grid.innerHTML = '';
+
+      for (let i = 1; i <= MAX_LEVELS; i++) {
+        const isLocked = i > unlockedLevel;
+        const btn = document.createElement('button');
+        btn.className = 'lvl-card' + (isLocked ? ' locked' : '');
+        const theme = LEVEL_THEMES[i];
+        btn.innerHTML = isLocked
+          ? `<span>🔒 Уровень ${i}</span><span class="desc">${theme.short}</span>`
+          : `<span>⭐ Уровень ${i}</span><span class="desc">${theme.short}</span>`;
+
+        btn.addEventListener('click', () => {
+          if (isLocked) return;
+          startLevelFromMenu(i);
+        });
+        grid.appendChild(btn);
+      }
+    }
+
+    function goToMainMenu() {
+      saveProgress();
+      state = 'menu';
+      input.left = input.right = input.up = input.down = false;
+      document.getElementById('overlay').style.display = 'none';
+      setGameUIVisible(false);
+      renderMainMenu();
+      document.getElementById('mainMenu').style.display = 'flex';
+    }
+
+    function startLevelFromMenu(selectedLvl) {
+      level = selectedLvl;
+      hp = 3;
+      state = 'playing';
+      document.getElementById('mainMenu').style.display = 'none';
+      document.getElementById('overlay').style.display = 'none';
+      setGameUIVisible(true);
+      setupLevel(level);
+    }
+
+    document.getElementById('backBtn').addEventListener('click', goToMainMenu);
+    document.getElementById('menuOverlayBtn').addEventListener('click', goToMainMenu);
 
     class Player {
       constructor() {
@@ -238,22 +433,17 @@
           ctx.shadowColor = colors[Math.floor(Date.now() / 70) % colors.length];
           ctx.shadowBlur = 18;
         }
-        // Рубашка и комбинезон
         ctx.fillStyle = this.starTimer > 0 ? '#ffd700' : '#e52521';
         ctx.fillRect(sx + 4, this.y + 18, this.w - 8, this.h - 26);
         ctx.fillStyle = '#1e50ff';
         ctx.fillRect(sx + 6, this.y + this.h * 0.54, this.w - 12, this.h * 0.34);
-        // Ботинки
         ctx.fillStyle = '#5c2c06';
         ctx.fillRect(sx + 2, this.y + this.h - 8, 13, 8);
         ctx.fillRect(sx + this.w - 15, this.y + this.h - 8, 13, 8);
-        // Лицо
         ctx.fillStyle = '#ffcc99';
         ctx.fillRect(sx + 6, this.y + 6, this.w - 12, 14);
-        // Глаз
         ctx.fillStyle = '#000';
         ctx.fillRect(this.dir === 1 ? sx + this.w - 12 : sx + 8, this.y + 10, 4, 5);
-        // Кепка с R
         ctx.fillStyle = '#e52521';
         ctx.fillRect(sx + 4, this.y, this.w - 8, 8);
         ctx.fillRect(this.dir === 1 ? sx + 10 : sx, this.y + 4, this.w - 6, 4);
@@ -270,7 +460,7 @@
         this.y = y;
         this.w = 42;
         this.h = 42;
-        this.type = type; // brick | lucky_coin | lucky_mushroom | lucky_star
+        this.type = type;
         this.used = false;
       }
       draw() {
@@ -316,7 +506,6 @@
         this.y = this.startY + Math.cos(this.t) * this.rangeY;
       }
       get dx() { return this.x - this.prevX; }
-      get dy() { return this.y - this.prevY; }
       draw() {
         const sx = this.x - cameraX;
         if (sx + this.w < -30 || sx > canvas.width + 30) return;
@@ -336,7 +525,7 @@
         this.h = 32;
         this.vx = kind === 'star' ? 2.4 : 1.8;
         this.vy = kind === 'star' ? -6 : 0;
-        this.kind = kind; // mushroom | star
+        this.kind = kind;
       }
       update(floorY) {
         this.vy += GRAVITY;
@@ -424,14 +613,13 @@
       constructor(x, y, minX, maxX, kind = 'spider') {
         this.x = x;
         this.y = y;
-        this.baseY = y;
         this.w = kind === 'boss' ? 68 : 36;
         this.h = kind === 'boss' ? 64 : 28;
         this.vx = kind === 'boss' ? -2.2 : (-1.6 - level * 0.22);
         this.vy = 0;
         this.minX = minX;
         this.maxX = maxX;
-        this.kind = kind; // spider | monster | slime | boss
+        this.kind = kind;
         this.hp = kind === 'boss' ? 5 : 1;
         this.jumpCooldown = 60;
       }
@@ -534,14 +722,11 @@
     class FallingItem {
       constructor(x) {
         this.x = x;
-        this.y = -16;
-        this.vy = 1.15;
-        this.r = 9;
+        this.y = -14;
+        this.vy = 0.85;
+        this.r = 8;
       }
       update() {
-        const nearGroundFactor = Math.max(0, this.y / canvas.height);
-        this.vy += 0.04 + nearGroundFactor * 0.09;
-        this.vy = Math.min(this.vy, 4.2);
         this.y += this.vy;
       }
       draw() {
@@ -552,7 +737,7 @@
         ctx.fill();
         ctx.fillStyle = '#e74c3c';
         ctx.beginPath();
-        ctx.arc(sx, this.y - 3, 2.5, 0, Math.PI * 2);
+        ctx.arc(sx, this.y - 2, 2, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -570,7 +755,7 @@
     function setupLevel(lvl) {
       player.reset();
       cameraX = 0;
-      hazardCooldown = 160;
+      hazardCooldown = 380;
       blocks = [];
       movingPlatforms = [];
       ladders = [];
@@ -586,19 +771,16 @@
       const theme = LEVEL_THEMES[lvl] || LEVEL_THEMES[1];
       document.getElementById('levelBadge').textContent = theme.name;
 
-      // Стартовые блоки
       blocks.push(new Block(240, floorY - 135, 'lucky_coin'));
       blocks.push(new Block(282, floorY - 135, 'brick'));
       blocks.push(new Block(324, floorY - 135, 'lucky_mushroom'));
       blocks.push(new Block(366, floorY - 135, 'brick'));
 
-      // Платформа + лестница
       for (let i = 0; i < 6; i++) {
         blocks.push(new Block(560 + i * 42, floorY - 170, i === 2 ? 'lucky_coin' : 'brick'));
       }
       ladders.push(new Ladder(515, floorY - 170, floorY));
 
-      // Красная опасная труба и зелёная безопасная труба
       pipes.push(new Pipe(900, 75, false, false));
       pipes.push(new Pipe(1160, 90, true, false));
 
@@ -606,7 +788,6 @@
         pipes.push(new Pipe(1310, 68, false, false));
       }
 
-      // Второй ярус + лестницы
       for (let i = 0; i < 7; i++) {
         let bType = 'brick';
         if (i === 3) bType = lvl === 6 ? 'lucky_star' : 'lucky_mushroom';
@@ -615,13 +796,11 @@
       ladders.push(new Ladder(1415, floorY - 190, floorY));
       ladders.push(new Ladder(1755, floorY - 190, floorY));
 
-      // Базовые враги
       enemies.push(new Enemy(450, floorY - 28, 420, 850, 'spider'));
       enemies.push(new Enemy(600, floorY - 198, 560, 800, 'spider'));
       enemies.push(new Enemy(1010, floorY - 28, 975, 1145, 'monster'));
       enemies.push(new Enemy(1510, floorY - 218, 1460, 1740, 'spider'));
 
-      // УРОВЕНЬ 5: Движущиеся лифты + огненные прыгающие слизни
       if (lvl >= 5) {
         movingPlatforms.push(new MovingPlatform(1880, floorY - 140, 110, 90, 0, 0.03));
         movingPlatforms.push(new MovingPlatform(2140, floorY - 220, 110, 0, 75, 0.035));
@@ -634,18 +813,18 @@
         enemies.push(new Enemy(1880, floorY - 28, 1810, levelEndX - 240, 'monster'));
       }
 
-      // УРОВЕНЬ 6: Большой Босс перед финишной трубой
       if (lvl === 6) {
         enemies.push(new Enemy(levelEndX - 460, floorY - 64, levelEndX - 680, levelEndX - 240, 'boss'));
       }
 
-      // Финишная зелёная труба (EXIT)
       pipes.push(new Pipe(levelEndX - 180, 100, true, true));
     }
 
-    setupLevel(level);
-
     function startLevelTransition(targetLvl) {
+      if (targetLvl > unlockedLevel) {
+        unlockedLevel = targetLvl;
+        saveProgress();
+      }
       state = 'transition';
       nextLevelTarget = targetLvl;
       transitionTimer = 0;
@@ -654,6 +833,7 @@
     }
 
     function showEndScreen(title, text) {
+      saveProgress();
       document.getElementById('overlayTitle').textContent = title;
       document.getElementById('overlayText').textContent = text;
       document.getElementById('overlay').style.display = 'flex';
@@ -661,11 +841,10 @@
 
     document.getElementById('restartBtn').addEventListener('click', () => {
       document.getElementById('overlay').style.display = 'none';
-      if (state === 'gameover' || state === 'win') {
+      if (state === 'win') {
         level = 1;
-        coins = 0;
-        hp = 3;
       }
+      hp = 3;
       state = 'playing';
       setupLevel(level);
     });
@@ -728,11 +907,13 @@
       if (hp <= 0) {
         hp = 0;
         state = 'gameover';
-        showEndScreen('GAME OVER', 'Попробуй ещё раз!');
+        showEndScreen('GAME OVER', 'Попробуй ещё раз или вернись в меню!');
       }
     }
 
     function update() {
+      if (state === 'menu') return;
+
       if (state === 'transition') {
         transitionTimer++;
         if (transitionPhase === 'sink') {
@@ -768,7 +949,6 @@
         player.vx = 0;
       }
 
-      // Лестницы
       const touchingLadder = ladders.some((l) => overlaps(player, l));
       if (touchingLadder && (input.up || input.down)) {
         player.climbing = true;
@@ -783,12 +963,10 @@
         player.vy += GRAVITY;
       }
 
-      // Движущиеся платформы (уровни 5–6)
       for (const mp of movingPlatforms) {
         mp.update();
       }
 
-      // Горизонтальное движение и боковые столкновения с трубами
       player.x = Math.max(10, Math.min(player.x + player.vx, levelEndX - player.w - 20));
       for (const p of pipes) {
         if (overlaps(player, p)) {
@@ -797,7 +975,6 @@
         }
       }
 
-      // Вертикальное движение и пол
       player.y += player.vy;
       player.grounded = false;
 
@@ -808,7 +985,6 @@
         player.grounded = true;
       }
 
-      // Столкновение с движущимися лифтами
       for (const mp of movingPlatforms) {
         if (
           player.vy >= 0 &&
@@ -824,7 +1000,6 @@
         }
       }
 
-      // Блоки сверху и снизу
       for (const b of blocks) {
         if (overlaps(player, b)) {
           if (player.vy > 0 && player.y + player.h - player.vy <= b.y + 8) {
@@ -848,7 +1023,6 @@
         }
       }
 
-      // Трубы сверху
       for (const p of pipes) {
         if (
           player.x + player.w > p.x + 4 &&
@@ -880,7 +1054,6 @@
         }
       }
 
-      // Бонусы
       for (let i = powerups.length - 1; i >= 0; i--) {
         const pu = powerups[i];
         pu.update(floorY);
@@ -896,7 +1069,6 @@
         }
       }
 
-      // Огненные шары
       for (let i = fireballs.length - 1; i >= 0; i--) {
         const f = fireballs[i];
         f.update();
@@ -918,7 +1090,6 @@
         }
       }
 
-      // Враги
       for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
         e.update(floorY);
@@ -939,12 +1110,11 @@
         }
       }
 
-      // Редкие и медленные падающие шары (не больше 2 одновременно)
       hazardCooldown--;
-      if (hazardCooldown <= 0 && fallingItems.length < 2) {
-        const spawnX = cameraX + 160 + Math.random() * Math.max(120, canvas.width - 200);
+      if (hazardCooldown <= 0 && fallingItems.length < 1) {
+        const spawnX = cameraX + 180 + Math.random() * Math.max(120, canvas.width - 220);
         fallingItems.push(new FallingItem(spawnX));
-        hazardCooldown = 260 + Math.floor(Math.random() * 120);
+        hazardCooldown = 520;
       }
       for (let i = fallingItems.length - 1; i >= 0; i--) {
         const item = fallingItems[i];
@@ -955,13 +1125,12 @@
         }
         const cx = player.x + player.w / 2;
         const cy = player.y + player.h / 2;
-        if (Math.hypot(item.x - cx, item.y - cy) < item.r + player.w / 2 - 4) {
+        if (Math.hypot(item.x - cx, item.y - cy) < item.r + player.w / 2 - 5) {
           fallingItems.splice(i, 1);
           hurtPlayer();
         }
       }
 
-      // Плавная камера за Марио
       const targetCam = player.x - canvas.width * 0.34;
       cameraX = Math.max(0, Math.min(targetCam, Math.max(0, levelEndX - canvas.width + 60)));
 
@@ -971,14 +1140,17 @@
     }
 
     function draw() {
+      if (state === 'menu') {
+        requestAnimationFrame(draw);
+        return;
+      }
+
       const theme = LEVEL_THEMES[level] || LEVEL_THEMES[1];
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Небо
       ctx.fillStyle = theme.sky;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Облака или звёзды на ночных уровнях (5–6)
       if (level >= 5) {
         ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
         for (let s = 40; s < levelEndX; s += 190) {
@@ -997,7 +1169,6 @@
         }
       }
 
-      // Земля
       const floorY = canvas.height - GROUND_H;
       ctx.fillStyle = theme.grass;
       ctx.fillRect(0, floorY, canvas.width, 14);
@@ -1015,7 +1186,6 @@
       player.draw();
       pipes.forEach((p) => p.draw());
 
-      // Шторка перехода между уровнями
       if (state === 'transition' && transitionPhase === 'curtain') {
         const alpha = transitionTimer < 35
           ? transitionTimer / 35
@@ -1040,6 +1210,8 @@
       requestAnimationFrame(draw);
     }
 
+    // Старт с главного экрана
+    renderMainMenu();
     draw();
   </script>
 </body>
